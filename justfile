@@ -65,7 +65,7 @@ test:
         # The examples ran: each page's output and figures are in its HTML.
         sed 's/<[^>]*>//g' docs/_build/html/session.html | grep -qF 'square(5) = 25'
         grep -q 'session_squares.png' docs/_build/html/session.html
-        grep -q 'class="plot-directive"' docs/_build/html/_autosummary/testpackage.plotting.square.html
+        grep -q 'class="plot-directive"' docs/_build/html/reference/api/testpackage.plotting.square.html
         # A constant a subclass sets again has a page that shows its value
         # (docs/_ext/api_pages.py), and a subclass of that subclass lists it as inherited.
         api=docs/_build/html/_autosummary

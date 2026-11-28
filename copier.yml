@@ -114,6 +114,11 @@ publish_to_pypi:
   help: Publish releases to PyPI (trusted publishing)?
   default: true
 
+docs_intersphinx:
+  type: yaml
+  help: "Sphinx intersphinx mapping: project name -> docs base URL (use {} for none)"
+  default: {}
+
 docs_notebooks:
   type: bool
   help: "Run notebooks and Markdown code cells in the docs (myst-nb; adds Jupyter to the dev tools)?"
