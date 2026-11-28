@@ -68,7 +68,7 @@ test:
         grep -q 'class="plot-directive"' docs/_build/html/reference/api/testpackage.plotting.square.html
         # A constant a subclass sets again has a page that shows its value
         # (docs/_ext/api_pages.py), and a subclass of that subclass lists it as inherited.
-        api=docs/_build/html/_autosummary
+        api=docs/_build/html/reference/api
         sed 's/<[^>]*>//g' "$api/testpackage.shapes.Triangle.name.html" | grep -q 'Triangle.name.*= .*triangle'
         sed 's/<[^>]*>//g' "$api/testpackage.shapes.Triangle.corners.html" | grep -q 'Triangle.corners.*= 3'
         sed 's/<[^>]*>//g' "$api/testpackage.shapes.RightTriangle.html" | grep -q 'From Triangle: corners, name'
