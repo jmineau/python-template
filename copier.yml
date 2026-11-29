@@ -114,6 +114,12 @@ publish_to_pypi:
   help: Publish releases to PyPI (trusted publishing)?
   default: true
 
+versioning:
+  type: str
+  help: "Version numbers: semver (X.Y.Z, you pick each one) or calver (YYYY.M.PATCH, M = the month of the release)"
+  choices: [semver, calver]
+  default: semver
+
 docs_intersphinx:
   type: yaml
   help: "Sphinx intersphinx mapping: project name -> docs base URL (use {} for none)"
