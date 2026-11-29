@@ -194,7 +194,9 @@ when one breaks.
   one folder per release, `stable/`); `.github/scripts/docs_versions.py`
   maintains the branch. Never edit gh-pages by hand.
 - The version comes from git tags (setuptools-scm); there is no version string in
-  the source. Pushing a `vX.Y.Z` tag publishes it. **Do not cut a release, create
+  the source. Pushing a `vX.Y.Z` tag publishes it.{% if versioning == 'calver' %} Versions are
+  `YYYY.M.PATCH` (M is the month of the release, no leading zero; PATCH counts that
+  month's releases from 1): `just next-version` prints the next one.{% endif %} **Do not cut a release, create
   a tag, or push unless the maintainer asks.**
 
 ## Template

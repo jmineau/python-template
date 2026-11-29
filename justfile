@@ -12,7 +12,7 @@ bake dest=(tmp / "python-template-bake") *data:
     uvx copier copy --defaults --vcs-ref=HEAD --data project_name="Test Package" {{ data }} . {{ dest }}
     @echo "Baked into {{ dest }}"
 
-# Bake with every yes/no question answered yes, then no, and run every check, release step and version check in each
+# Bake with every yes/no question answered yes (versioning calver), then no (semver), and run every check, release step and version check in each
 test:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -21,13 +21,15 @@ test:
     rm -rf "$root"
     mkdir -p "$root"
     git_() { git -c user.name="Template Test" -c user.email="test@example.invalid" "$@"; }
-    # opt answers both yes/no questions: publish_to_pypi and docs_notebooks.
+    # opt answers both yes/no questions: publish_to_pypi and docs_notebooks; it also
+    # picks the versioning question's answer: calver for true, semver for false.
     for opt in true false; do
+        if [ "$opt" = true ]; then ver=calver; else ver=semver; fi
         dest="$root/optional-$opt"
         echo "::group::bake optional=$opt"
         uvx copier copy --defaults --vcs-ref=HEAD \
             --data project_name="Test Package" \
-            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" \
+            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data versioning="$ver" \
             "$template" "$dest"
         cd "$dest"
         # Examples that run when the docs build: a figure in a docstring and an .rst
@@ -110,6 +112,41 @@ test:
         dev="$(uv run python -c 'import testpackage; print(testpackage.__version__)')"
         echo "after one more commit: $dev"
         case "$dev" in 0.1.1.dev1+g*) ;; *) echo "expected 0.1.1.dev1+g..., got $dev" >&2; exit 1;; esac
+        echo "::endgroup::"
+
+        echo "::group::versioning=$ver optional=$opt"
+        if [ "$ver" = semver ]; then
+            if grep -q 'next-version\|YYYY\.M\.PATCH' justfile CONTRIBUTING.md AGENTS.md; then
+                echo "The semver bake mentions calver." >&2; exit 1
+            fi
+        else
+            grep -q '^next-version:' justfile
+            grep -qF 'YYYY.M.PATCH' CONTRIBUTING.md
+            grep -qF 'YYYY.M.PATCH' AGENTS.md
+            # next-version in a throwaway repo; a fake `date` stands in for the calendar.
+            nv="$root/next-version"
+            mkdir -p "$nv/bin" && cp justfile "$nv/"
+            printf '#!/bin/sh\necho "$FAKE_YM"\n' > "$nv/bin/date" && chmod +x "$nv/bin/date"
+            nvgit() { git -c user.name="Template Test" -c user.email="test@example.invalid" -C "$nv" "$@"; }
+            nvgit init --quiet
+            next() { (cd "$nv" && PATH="$nv/bin:$PATH" FAKE_YM="$1" just next-version); }
+            nvgit commit --quiet --allow-empty -m first
+            # No tags: the first release of this month, from the real date.
+            test "$(cd "$nv" && just next-version)" = "$(date +%Y.%-m).1"
+            nvgit tag v0.1.0; nvgit tag v2026.11.1; nvgit tag v2026.11.2; nvgit tag v2026.11.3rc1
+            nvgit tag v2026.1.7; nvgit tag v2026.10.9
+            test "$(next 2026.11)" = 2026.11.3   # same month: one more (not the rc, not 2026.1.x)
+            test "$(next 2026.12)" = 2026.12.1   # a new month starts again at 1
+            test "$(next 2027.1)" = 2027.1.1     # and a new year
+            test "$(next 2026.1)" = 2026.1.8     # M has no leading zero and 2026.10 is another month
+            # just release refuses any other version, before it touches anything.
+            git init --quiet --bare "$root/origin.git"
+            git remote add origin "$root/origin.git" && git push --quiet origin main
+            out="$(just release 2020.1.1 2>&1 || true)"
+            grep -qF '2020.1.1 is not the next version' <<<"$out" || { echo "$out" >&2; exit 1; }
+            out="$(just release "$(just next-version)" 2>&1 || true)"
+            grep -qF "has no '## [" <<<"$out" || { echo "$out" >&2; exit 1; }  # got past the version check
+        fi
         echo "::endgroup::"
 
         echo "::group::changelog draft optional=$opt"

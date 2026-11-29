@@ -38,6 +38,7 @@ git-style markers) and commit it like any other change.
 | `project_short_description` | — | One line; no `"` or `\` |
 | `python_min` | 3.11 | Oldest supported Python; CI tests it through 3.14 |
 | `publish_to_pypi` | yes | Adds trusted publishing to PyPI on release |
+| `versioning` | semver | `semver`: you choose each `X.Y.Z`. `calver`: `YYYY.M.PATCH`, M the month of the release (`2026.11.1`, `2026.11.2`, `2026.12.1`); adds `just next-version`, which prints the next version from the `v*` tags and today's date, and `just release` refuses any other |
 | `docs_notebooks` | no | Runs notebooks, and code cells in Markdown pages, when the docs build ([myst-nb](https://myst-nb.readthedocs.io)); adds Jupyter to the dev tools |
 | `test_os` | Linux, macOS, Windows | Where the tests run; Linux is required (coverage uploads from it) |
 | `copyright_year` | this year | LICENSE |

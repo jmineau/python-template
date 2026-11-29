@@ -19,9 +19,9 @@ You need uv and just.
 
 ```bash
 just bake            # render the working tree into $TMPDIR/python-template-bake
-just test            # bake twice (the yes/no questions answered yes, then no) and, in each, run
-                     # quality-check, build-docs, every pre-commit hook, dist,
-                     # and the tag/dev version checks
+just test            # bake twice (the yes/no questions answered yes, then no; `versioning`
+                     # calver, then semver) and, in each, run quality-check, build-docs,
+                     # every pre-commit hook, dist, and the tag/dev version checks
 ```
 
 Before the checks, `just test` copies `fixtures/` into the baked project:
