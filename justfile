@@ -41,7 +41,7 @@ test:
             cp -r "$template/fixtures/branding/." .
             pages='session\n   guide\n   notebook'
         fi
-        sed -i "s/^   usage$/   usage\n   $pages/" docs/index.rst
+        sed -i "s|^   tutorials/index$|   tutorials/index\n   $pages|" docs/index.rst
         grep -qx '   session' docs/index.rst
         git_ init --quiet && git_ checkout --quiet -b main
         uv lock
