@@ -96,7 +96,7 @@ napoleon_use_ivar = True  # what a class page's tables leave in "Attributes"
 autodoc_default_options = {
     "member-order": "bysource",
 }
-autosummary_generate = True  # stubs go to docs/_autosummary/ (gitignored)
+autosummary_generate = True  # stubs go to docs/reference/api/ (gitignored)
 
 # Examples run when the docs build, so they show real output and fail the build
 # when they break. A `.. plot::` directive (in a docstring's Examples section or
@@ -125,4 +125,10 @@ nb_execution_show_tb = True  # print the traceback of a failing cell in the log
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
+    # Related packages: fill `docs_intersphinx` in the Copier answers with
+    # name -> docs base URL (e.g. lair: https://lair.readthedocs.io/en/stable/).
+    # Each package only needs entries for projects its docs actually refer to.
+{%- for name, url in docs_intersphinx.items() %}
+    "{{ name }}": ("{{ url }}", None),
+{%- endfor %}
 }

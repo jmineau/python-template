@@ -41,7 +41,7 @@ test:
             cp -r "$template/fixtures/branding/." .
             pages='session\n   guide\n   notebook'
         fi
-        sed -i "s/^   usage$/   usage\n   $pages/" docs/index.rst
+        sed -i "s|^   tutorials/index$|   tutorials/index\n   $pages|" docs/index.rst
         grep -qx '   session' docs/index.rst
         git_ init --quiet && git_ checkout --quiet -b main
         uv lock
@@ -65,10 +65,10 @@ test:
         # The examples ran: each page's output and figures are in its HTML.
         sed 's/<[^>]*>//g' docs/_build/html/session.html | grep -qF 'square(5) = 25'
         grep -q 'session_squares.png' docs/_build/html/session.html
-        grep -q 'class="plot-directive"' docs/_build/html/_autosummary/testpackage.plotting.square.html
+        grep -q 'class="plot-directive"' docs/_build/html/reference/api/testpackage.plotting.square.html
         # A constant a subclass sets again has a page that shows its value
         # (docs/_ext/api_pages.py), and a subclass of that subclass lists it as inherited.
-        api=docs/_build/html/_autosummary
+        api=docs/_build/html/reference/api
         sed 's/<[^>]*>//g' "$api/testpackage.shapes.Triangle.name.html" | grep -q 'Triangle.name.*= .*triangle'
         sed 's/<[^>]*>//g' "$api/testpackage.shapes.Triangle.corners.html" | grep -q 'Triangle.corners.*= 3'
         sed 's/<[^>]*>//g' "$api/testpackage.shapes.RightTriangle.html" | grep -q 'From Triangle: corners, name'
