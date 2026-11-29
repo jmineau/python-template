@@ -75,8 +75,10 @@ docs dropdown until the final release replaces them (see `DOCS_PRERELEASES` in
 
 ## Dependency updates
 
-Dependabot opens one pull request a month for each of GitHub Actions and
-pre-commit hooks. Merge it when CI passes.
+The versions of the GitHub Actions and the pre-commit hooks are pinned in the
+workflows and `.pre-commit-config.yaml`. The template these files come from
+bumps them each month, and they reach this project with the next `copier
+update`; this project has no Dependabot configuration for them.
 
 `uv.lock` (the dev tools and every dependency) is updated by the Upgrade lock
 workflow alone, not by Dependabot, which would leave a package at its old
