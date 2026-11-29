@@ -22,8 +22,9 @@ Contribution mechanics are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - `src/{{ package_name }}/`: the package (`py.typed` ships, so annotations are public API).
 - `tests/`: pytest suite.
-- `docs/`: Sphinx site (PyData theme). `docs/api.rst` lists the API by topic; each class gets a page with tables of its attributes and methods, and each member a page of its own (`docs/_templates/autosummary/`, `docs/_ext/api_pages.py`).
+- `docs/`: Sphinx site (PyData theme), one folder per section: `getting_started/` (installation, quickstart), `guides/` (one page per task), `tutorials/` (longer worked examples), `reference/` and `development/` (contributing, architecture). `docs/reference/api.rst` lists the API by topic, and the generated pages go to `docs/reference/api/` (gitignored); each class gets a page with tables of its attributes and methods, and each member a page of its own (`docs/_templates/autosummary/`, `docs/_ext/api_pages.py`).
   Its examples run when the docs build (see [Examples in the docs](#examples-in-the-docs)).
+  Links to other projects' docs (intersphinx) come from the `docs_intersphinx` Copier answer, not a hand edit of `docs/conf.py`: `copier update --data 'docs_intersphinx={pandas: https://pandas.pydata.org/docs/}'` (the whole mapping).
 
 ## Commands
 

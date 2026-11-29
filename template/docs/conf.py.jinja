@@ -125,9 +125,8 @@ nb_execution_show_tb = True  # print the traceback of a failing cell in the log
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
-    # Related packages: fill `docs_intersphinx` in the Copier answers with
-    # name -> docs base URL (e.g. lair: https://lair.readthedocs.io/en/stable/).
-    # Each package only needs entries for projects its docs actually refer to.
+    # The rest come from the `docs_intersphinx` Copier answer (name: docs URL);
+    # change them with `copier update --data docs_intersphinx=...`, not here.
 {%- for name, url in docs_intersphinx.items() %}
     "{{ name }}": ("{{ url }}", None),
 {%- endfor %}

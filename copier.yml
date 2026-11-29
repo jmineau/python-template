@@ -122,7 +122,7 @@ versioning:
 
 docs_intersphinx:
   type: yaml
-  help: "Sphinx intersphinx mapping: project name -> docs base URL (use {} for none)"
+  help: "Other projects' docs to link to (intersphinx), name: docs URL, e.g. {pandas: https://pandas.pydata.org/docs/}; {} for none (python and numpy are always in)"
   default: {}
 
 docs_notebooks:
