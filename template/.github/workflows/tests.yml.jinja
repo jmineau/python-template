@@ -21,8 +21,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [{{ test_os | join(', ') }}]
+        # Linux runs every Python; the other systems only the oldest and the newest,
+        # since what differs by system does not differ by Python version.
+        os: [ubuntu-latest]
         python-version: [{% for minor in range(python_min_minor, python_max_minor + 1) %}"3.{{ minor }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+{%- if test_os | reject('equalto', 'ubuntu-latest') | list %}
+        include:
+{%- for os in test_os if os != 'ubuntu-latest' %}
+          - {os: {{ os }}, python-version: "{{ python_min }}"}
+          - {os: {{ os }}, python-version: "{{ python_max }}"}
+{%- endfor %}
+{%- endif %}
     env:
       UV_NO_SYNC: "1"  # `just` recipes run in the environment synced below
 
@@ -38,15 +47,14 @@ jobs:
           python-version: {% raw %}${{ matrix.python-version }}{% endraw %}
 
       - name: Install
-        run: uv sync --locked
+        run: uv sync --locked{% if test_extras %} {{ test_extras }}{% endif %}
 
       - name: Test
         run: uv run just cov
 
-      # A job that runs tests this one skips (say, one with optional extras
-      # installed) should upload its own coverage.xml the same way: Codecov merges
-      # the uploads, and a line run in either job counts as covered. Without it,
-      # the modules behind the extras show as untested.
+      # A job that runs tests this one skips (say, one with extras that cannot be
+      # installed here) should upload its own coverage.xml the same way: Codecov
+      # merges the uploads, and a line run in either job counts as covered.
       - name: Upload coverage to Codecov
         if: {% raw %}${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '{% endraw %}{{ python_min }}{% raw %}' && !cancelled() }}{% endraw %}
         uses: codecov/codecov-action@v7

@@ -45,3 +45,7 @@ jobs:
       - name: Docstring coverage
         if: {% raw %}${{ !cancelled() }}{% endraw %}
         run: uv run just docstr
+
+      - name: Pre-commit hooks
+        if: {% raw %}${{ !cancelled() }}{% endraw %}
+        run: uv run just pre-commit
