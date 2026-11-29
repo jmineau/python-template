@@ -12,8 +12,8 @@ name: Publish
 #
 # Every action here is pinned to a commit SHA, not a tag: this workflow can change
 # what users install (the release job has `id-token: write`), and a moved tag would
-# run new code with no pull request. Dependabot updates the SHA and the version
-# comment together. Other workflows keep tag pins (.github/zizmor.yml).
+# run new code with no pull request. The template's Bump pins workflow updates the SHA and the
+# version comment together, and `copier update` brings them here. Other workflows keep tag pins (.github/zizmor.yml).
 #
 # Keep this file's name: {% if publish_to_pypi %}the PyPI trusted publisher is registered for it.{% else %}a PyPI trusted publisher would be registered for it.{% endif %}
 on:
@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0  # setuptools-scm reads the version from tags
 
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "{{ uv_version }}"
           python-version: "{{ python_max }}"

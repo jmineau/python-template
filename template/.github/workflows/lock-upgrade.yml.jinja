@@ -2,7 +2,7 @@ name: Upgrade lock
 
 # Once a month, re-lock every dependency to its newest release and open one pull
 # request when uv.lock changes (`uv lock --upgrade`). It is the only thing that
-# updates uv.lock (Dependabot does actions and pre-commit hooks). Dependabot's uv
+# updates uv.lock (the pins of actions and hooks come from the template). Dependabot's uv
 # updates would leave a package whose newest release needs a newer Python than the
 # oldest one this project supports at its old version, so CI would test a release
 # that users on a newer Python no longer get. `uv lock --upgrade` locks the newest
@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0  # setuptools-scm reads the version from tags
 
-      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: "{{ uv_version }}"
           python-version: "{{ python_max }}"

@@ -1,0 +1,78 @@
+name: Bump pins
+
+# Once a month, move the pins the template ships to their newest releases and
+# open one pull request when something changed: the actions in
+# template/.github/workflows/*.jinja (.github/scripts/bump_actions.py; Dependabot
+# does not read .jinja files) and the hook revs in template/.pre-commit-config.yaml
+# (`pre-commit autoupdate`). The packages get them from `copier update`; they
+# have no Dependabot entries for actions or hooks.
+#
+# Needs Settings > Actions > General > Workflow permissions > "Allow GitHub
+# Actions to create and approve pull requests". A pull request opened with the
+# workflow's own token does not start the Template workflow, so this one starts
+# it on the branch (workflow_dispatch is the one event the token may trigger).
+# The repository's own workflows under .github/workflows are not bumped here:
+# the token may not push changes to them.
+on:
+  schedule:
+    - cron: "0 6 1 * *"  # 06:00 UTC on the 1st of each month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-pins
+  cancel-in-progress: false
+
+env:
+  BRANCH: chore/bump-pins
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # push the branch
+      pull-requests: write  # open or update the pull request
+      actions: write  # start the Template workflow on the branch
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Bump the pins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/bump_actions.py | tee "$RUNNER_TEMP/bumps.txt"
+          pipx run pre-commit autoupdate -c template/.pre-commit-config.yaml 2>&1 | tee -a "$RUNNER_TEMP/bumps.txt"
+          if git diff --quiet; then
+            echo "Every pin is up to date."
+            exit 0
+          fi
+          {
+            echo "Monthly bump of the pins the template ships: actions (releases older than a week) and pre-commit hooks."
+            echo
+            echo '```'
+            grep -E -- '->' "$RUNNER_TEMP/bumps.txt" | sort -u
+            echo '```'
+            echo
+            echo "The Template workflow was started on this branch by the workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Merge it when it passes."
+          } > "$RUNNER_TEMP/body.md"
+          git checkout --quiet -b "$BRANCH"
+          git add template
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "chore(deps): bump action and hook pins"
+          gh auth setup-git
+          git push --quiet --force origin "$BRANCH"  # the branch belongs to this workflow
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "chore(deps): bump action and hook pins" \
+              --body-file "$RUNNER_TEMP/body.md"
+          fi
+          gh workflow run template.yml --ref "$BRANCH"
