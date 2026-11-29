@@ -3,6 +3,8 @@ IPython session
 
 Code in an rst page that runs when the docs build.
 
+A link to another package's docs: :class:`arlmet.Catalog`.
+
 .. ipython:: python
 
    from testpackage.plotting import square

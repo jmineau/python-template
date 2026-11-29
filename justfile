@@ -25,11 +25,14 @@ test:
     # picks the versioning question's answer: calver for true, semver for false.
     for opt in true false; do
         if [ "$opt" = true ]; then ver=calver; else ver=semver; fi
+        # docs_intersphinx: one of these packages' docs with the yes answers, none with the no.
+        if [ "$opt" = true ]; then links='{arlmet: https://jmineau.github.io/arl-met/stable/}'; else links='{}'; fi
         dest="$root/optional-$opt"
         echo "::group::bake optional=$opt"
         uvx copier copy --defaults --vcs-ref=HEAD \
             --data project_name="Test Package" \
             --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data versioning="$ver" \
+            --data docs_intersphinx="$links" \
             "$template" "$dest"
         cd "$dest"
         # Examples that run when the docs build: a figure in a docstring and an .rst
@@ -86,6 +89,12 @@ test:
         sed 's/<[^>]*>//g' "$api/testpackage.fields.Logger.html" | grep -q 'Where a copy goes'
         test -e "$api/testpackage.fields.Logger.send.html"
         grep -q 'og:description' docs/_build/html/index.html
+        # session.rst's arlmet.Catalog links to arl-met's docs only through docs_intersphinx.
+        if [ "$opt" = true ]; then
+            grep -q 'href="https://jmineau.github.io/arl-met/stable/[^"]*arlmet.Catalog' docs/_build/html/session.html
+        else
+            ! grep -q 'jmineau.github.io/arl-met' docs/_build/html/session.html
+        fi
         if [ "$opt" = true ]; then
             grep -q '_static/logo.svg' docs/_build/html/index.html
             grep -q 'og:image.*social-preview.png' docs/_build/html/index.html
