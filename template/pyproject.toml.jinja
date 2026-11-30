@@ -90,6 +90,23 @@ forbidden_modules = ["pytest"]
 allow_indirect_imports = true
 
 {% endif -%}
+{% if pixi -%}
+# Dependencies pip cannot install (conda-forge's ESMF, say) go here; `pixi lock`
+# writes pixi.lock, and the pixi job in the Tests workflow runs the suite in it.
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.dependencies]
+python = "{{ python_min }}.*"
+
+[tool.pixi.pypi-dependencies]
+{{ distribution_name }} = { path = ".", editable = true }
+
+[tool.pixi.environments]
+default = { features = ["dev"] }  # the dev group, as `uv sync` installs it
+
+{% endif -%}
 [tool.pyrefly]
 project-includes = ["src"]
 python-version = "{{ python_min }}"  # as CI checks, against the oldest supported Python

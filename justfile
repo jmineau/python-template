@@ -21,7 +21,7 @@ test:
     rm -rf "$root"
     mkdir -p "$root"
     git_() { git -c user.name="Template Test" -c user.email="test@example.invalid" "$@"; }
-    # opt answers the yes/no questions: publish_to_pypi, docs_notebooks and import_contracts; it also
+    # opt answers the yes/no questions: publish_to_pypi, docs_notebooks, import_contracts and pixi; it also
     # picks the versioning question's answer: calver for true, semver for false.
     for opt in true false; do
         if [ "$opt" = true ]; then ver=calver; cli=testpackage; else ver=semver; cli=; fi
@@ -31,7 +31,7 @@ test:
         echo "::group::bake optional=$opt"
         uvx copier copy --defaults --vcs-ref=HEAD \
             --data project_name="Test Package" \
-            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data import_contracts="$opt" --data cli="$cli" --data versioning="$ver" \
+            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data import_contracts="$opt" --data cli="$cli" --data pixi="$opt" --data versioning="$ver" \
             --data docs_intersphinx="$links" \
             "$template" "$dest"
         cd "$dest"
@@ -131,6 +131,19 @@ test:
             rm -rf .pkgtest
         elif grep -q 'package smoke test' .github/workflows/tests.yml; then
             echo "A smoke test job without cli." >&2; exit 1
+        fi
+        # pixi: lock the environment, then run the pixi job's own test command in it.
+        if [ "$opt" = true ]; then
+            command -v pixi >/dev/null || { echo "pixi is not installed (https://pixi.sh)." >&2; exit 1; }
+            export PIXI_CACHE_DIR="$root/pixi-cache"
+            pixi lock
+            sed -n '/^  pixi:/,/Upload coverage/p' .github/workflows/tests.yml | sed -nE 's/^ +run: (pixi run .*)$/\1/p' | bash -euxo pipefail
+            test -s coverage.xml
+            rm -rf pixi.lock .pixi coverage.xml
+        else
+            if grep -q 'pixi' pyproject.toml .github/workflows/tests.yml CONTRIBUTING.md || test -e .github/workflows/pixi-update.yml; then
+                echo "pixi files in a bake without pixi." >&2; exit 1
+            fi
         fi
         echo "::endgroup::"
 

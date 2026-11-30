@@ -70,6 +70,40 @@ jobs:
           files: junit.xml
           report_type: test_results
 
+{%- if pixi %}
+
+  # Dependencies pip cannot install live in the pixi environment ([tool.pixi] in
+  # pyproject.toml, locked in pixi.lock), which the job above has no access to.
+  # This job runs the whole suite in it.
+  pixi:
+    name: pixi environment
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # setuptools-scm reads the version from tags
+
+      - uses: prefix-dev/setup-pixi@v0.11.2
+        with:
+          locked: true  # fail if pixi.lock is out of date with pyproject.toml
+          cache: true
+
+      - name: Test
+        run: pixi run pytest -n auto --maxprocesses=8 -m "not network and not slow" --cov --cov-report=xml
+
+      # The modules that need this environment run only here, so without this
+      # upload Codecov counts them as untested. It merges this upload with the
+      # test job's.
+      - name: Upload coverage to Codecov
+        if: {% raw %}${{ !cancelled() }}{% endraw %}
+        uses: codecov/codecov-action@v7
+        with:
+          token: {% raw %}${{ secrets.CODECOV_TOKEN }}{% endraw %}
+          files: coverage.xml
+{%- endif %}
+
   # The lowest versions pyproject.toml allows, on the oldest Python. Every
   # direct dependency needs a minimum: without one, uv picks its oldest release.
   floors:

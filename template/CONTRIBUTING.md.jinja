@@ -100,7 +100,11 @@ request `chore/lock-upgrade` (or updates it). GitHub does not start workflows on
 a pull request that its own token opened, so the workflow starts every workflow
 that can be run by hand (`workflow_dispatch`) on the branch itself; their results
 show on the pull request. Merge it when they pass. You can also run it by hand: Actions > Upgrade
-lock > Run workflow.
+lock > Run workflow.{% if pixi %}
+
+`pixi.lock` is updated the same way by the Pixi update workflow, on the 2nd of
+each month (`pixi update`; pull request `chore/pixi-update`, with Tests started
+on it).{% endif %}
 
 ## Template
 
