@@ -91,7 +91,7 @@ jobs:
           cache: true
 
       - name: Test
-        run: pixi run pytest -n auto --maxprocesses=8 -m "not network and not slow" --cov --cov-report=xml
+        run: pixi run pytest -n auto --maxprocesses=8 --dist worksteal -m "not network and not slow" --cov --cov-report=xml
 
       # The modules that need this environment run only here, so without this
       # upload Codecov counts them as untested. It merges this upload with the
