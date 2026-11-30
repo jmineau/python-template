@@ -141,6 +141,11 @@ test_os:
   default: [ubuntu-latest, macos-latest, windows-latest]
   validator: "{% if 'ubuntu-latest' not in test_os %}Include Linux: coverage uploads from it{% endif %}"
 
+test_extras:
+  type: str
+  help: "Flags `uv sync` takes in the tests job to install the extras the tests use (`--all-extras`; `--extra a --extra b`; empty for none)"
+  default: "--all-extras"
+
 copyright_year:
   type: str
   help: Year for the LICENSE copyright line
