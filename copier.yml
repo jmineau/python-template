@@ -10,7 +10,8 @@ _message_after_copy: |
   Next steps:
 
     cd {{ _copier_conf.dst_path }}
-    uv lock                          # resolve the dev tools into uv.lock
+    uv lock                          # resolve the dev tools into uv.lock{% if pixi %}
+    pixi lock                        # resolve pixi.lock (pyproject.toml's [tool.pixi]); commit it too{% endif %}
     git init && git checkout -b main && git add -A && git commit -m "chore: start from python-template"
     uv sync                          # .venv with the package and the dev tools
     uv run pre-commit install
@@ -128,6 +129,11 @@ docs_intersphinx:
 docs_notebooks:
   type: bool
   help: "Run notebooks and Markdown code cells in the docs (myst-nb; adds Jupyter to the dev tools)?"
+  default: false
+
+pixi:
+  type: bool
+  help: "Add a pixi environment for dependencies pip cannot install (conda-forge's ESMF, say): a Tests job that runs the suite in it, and a monthly workflow that updates pixi.lock?"
   default: false
 
 cli:

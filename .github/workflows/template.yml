@@ -28,6 +28,11 @@ jobs:
         with:
           version: "0.12.23"  # keep equal to uv_version in copier.yml
 
+      - uses: prefix-dev/setup-pixi@v0.11.2
+        with:
+          run-install: false  # just test locks and builds the environment in a baked project
+          cache: false
+
       - name: Install just
         run: uv tool install rust-just
 
