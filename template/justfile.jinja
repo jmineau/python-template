@@ -38,9 +38,9 @@ imports:
     uv run lint-imports
 
 {% endif -%}
-# Run the tests in parallel (up to 8 workers; `-n 0` for serial), skipping network and slow ones
+# Run the tests in parallel (up to 8 workers, idle ones steal queued tests so a few slow tests do not pile up on one worker; `-n 0` for serial), skipping network and slow ones
 test *args:
-    uv run pytest -n auto --maxprocesses=8 -m "not network and not slow" "$@"
+    uv run pytest -n auto --maxprocesses=8 --dist worksteal -m "not network and not slow" "$@"
 
 # Install every dependency, the dev tools too, at the minimum pyproject.toml declares (the CI floors job; run `just test` next). EXTRAS: the extras to include; `just sync-floors ""` for none
 sync-floors extras="--all-extras":
