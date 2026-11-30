@@ -21,7 +21,7 @@ test:
     rm -rf "$root"
     mkdir -p "$root"
     git_() { git -c user.name="Template Test" -c user.email="test@example.invalid" "$@"; }
-    # opt answers both yes/no questions: publish_to_pypi and docs_notebooks; it also
+    # opt answers the yes/no questions: publish_to_pypi, docs_notebooks and import_contracts; it also
     # picks the versioning question's answer: calver for true, semver for false.
     for opt in true false; do
         if [ "$opt" = true ]; then ver=calver; else ver=semver; fi
@@ -31,7 +31,7 @@ test:
         echo "::group::bake optional=$opt"
         uvx copier copy --defaults --vcs-ref=HEAD \
             --data project_name="Test Package" \
-            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data versioning="$ver" \
+            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data import_contracts="$opt" --data versioning="$ver" \
             --data docs_intersphinx="$links" \
             "$template" "$dest"
         cd "$dest"
@@ -62,6 +62,16 @@ test:
 
         echo "::group::checks optional=$opt"
         uv run just quality-check
+        # import_contracts: quality-check ran `just imports`; the starter contract fails on pytest.
+        if [ "$opt" = true ]; then
+            echo "import pytest" > src/testpackage/_bad.py
+            if uv run just imports; then echo "imports passed with a forbidden import." >&2; exit 1; fi
+            rm src/testpackage/_bad.py
+        else
+            if grep -q 'lint-imports\|importlinter\|import-linter' justfile pyproject.toml .github/workflows/quality.yml; then
+                echo "Import contracts in a bake without import_contracts." >&2; exit 1
+            fi
+        fi
         # pytest collects the docstring examples under src/ next to the tests folder.
         collected="$(uv run pytest --collect-only -q)"
         grep -qF 'src/testpackage/plotting.py::testpackage.plotting.square' <<<"$collected"

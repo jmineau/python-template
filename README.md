@@ -41,6 +41,7 @@ git-style markers) and commit it like any other change.
 | `versioning` | semver | `semver`: you choose each `X.Y.Z`. `calver`: `YYYY.M.PATCH`, M the month of the release (`2026.11.1`, `2026.11.2`, `2026.12.1`); adds `just next-version`, which prints the next version from the `v*` tags and today's date, and `just release` refuses any other |
 | `docs_intersphinx` | none | Other projects' docs the API pages link to (intersphinx), as `name: docs URL`, e.g. `{pandas: https://pandas.pydata.org/docs/}`; `python` and `numpy` are always in |
 | `docs_notebooks` | no | Runs notebooks, and code cells in Markdown pages, when the docs build ([myst-nb](https://myst-nb.readthedocs.io)); adds Jupyter to the dev tools |
+| `import_contracts` | no | Checks import contracts with [import-linter](https://import-linter.readthedocs.io): adds `just imports` (in `quality-check` and a Code Quality step) and a starter `[tool.importlinter]` contract to replace with the package's layers |
 | `test_os` | Linux, macOS, Windows | Where the tests run; Linux is required (coverage uploads from it). Linux runs every Python; the others run `python_min` and 3.14 only |
 | `test_extras` | `--all-extras` | Flags the tests job gives `uv sync`; `--extra a --extra b` when an extra will not install on every system, empty for none |
 | `copyright_year` | this year | LICENSE |
