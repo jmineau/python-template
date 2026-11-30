@@ -5,7 +5,8 @@ import argparse
 
 def main() -> None:
     """Parse the command line, which has no options but ``--help``."""
-    argparse.ArgumentParser(prog="testpackage", description="A test command.").parse_args()
+    parser = argparse.ArgumentParser(prog="testpackage", description="A test command.")
+    parser.parse_args()
 
 
 if __name__ == "__main__":
