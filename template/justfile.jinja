@@ -32,6 +32,12 @@ type-check:
 docstr:
     uv run docstr-coverage src/{{ package_name }} --skip-magic --skip-init --fail-under 95
 
+{% if import_contracts -%}
+# Check the import contracts in pyproject.toml ([tool.importlinter])
+imports:
+    uv run lint-imports
+
+{% endif -%}
 # Run the tests in parallel (up to 8 workers; `-n 0` for serial), skipping network and slow ones
 test *args:
     uv run pytest -n auto --maxprocesses=8 -m "not network and not slow" "$@"
@@ -61,7 +67,7 @@ docs-serve port="8000":
     uv run sphinx-autobuild docs docs/_build/html --port "$1" --watch src --re-ignore 'reference/api/' --re-ignore '_build/' --re-ignore '__pycache__/'
 
 # Everything the Code Quality workflow checks, plus the tests
-quality-check: lint type-check docstr test
+quality-check: lint type-check {% if import_contracts %}imports {% endif %}docstr test
 
 # Run every pre-commit hook on every file
 pre-commit:

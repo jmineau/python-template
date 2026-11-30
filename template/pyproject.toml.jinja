@@ -36,6 +36,9 @@ Changelog = "https://github.com/{{ github_username }}/{{ repository_name }}/blob
 dev = [
     "docstr-coverage>=2.3",
     "git-cliff>=2.10",  # `just changelog`
+{%- if import_contracts %}
+    "import-linter>=2.0",  # `just imports`
+{%- endif %}
     "ipython>=9.0",  # `.. ipython::` in the docs
     "matplotlib>=3.8",  # `.. plot::` in the docs
 {%- if docs_notebooks %}
@@ -71,6 +74,22 @@ exclude_also = [
     "def __repr__",
 ]
 
+{% if import_contracts -%}
+[tool.importlinter]
+root_package = "{{ package_name }}"
+include_external_packages = true  # so a contract can name a third-party package
+# An import used only for type hints is not a dependency at run time.
+exclude_type_checking_imports = true
+
+# A starter contract; replace it with the package's layers (`type = "layers"`).
+[[tool.importlinter.contracts]]
+name = "The package does not import its test framework"
+type = "forbidden"
+source_modules = ["{{ package_name }}"]
+forbidden_modules = ["pytest"]
+allow_indirect_imports = true
+
+{% endif -%}
 [tool.pyrefly]
 project-includes = ["src"]
 python-version = "{{ python_min }}"  # as CI checks, against the oldest supported Python

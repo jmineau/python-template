@@ -42,6 +42,12 @@ jobs:
         if: {% raw %}${{ !cancelled() }}{% endraw %}
         run: uv run just type-check
 
+{%- if import_contracts %}
+      - name: Import contracts
+        if: {% raw %}${{ !cancelled() }}{% endraw %}
+        run: uv run just imports
+
+{%- endif %}
       - name: Docstring coverage
         if: {% raw %}${{ !cancelled() }}{% endraw %}
         run: uv run just docstr

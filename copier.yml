@@ -130,6 +130,11 @@ docs_notebooks:
   help: "Run notebooks and Markdown code cells in the docs (myst-nb; adds Jupyter to the dev tools)?"
   default: false
 
+import_contracts:
+  type: bool
+  help: "Check import contracts (import-linter: which modules may import which; adds `just imports`, a Code Quality step and a starter contract)?"
+  default: false
+
 test_os:
   type: str
   help: Operating systems the tests run on
