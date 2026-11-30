@@ -130,6 +130,15 @@ docs_notebooks:
   help: "Run notebooks and Markdown code cells in the docs (myst-nb; adds Jupyter to the dev tools)?"
   default: false
 
+cli:
+  type: str
+  help: "Name of the command-line entry point, or leave blank for none (CI then builds the wheel, installs it in a clean environment and runs `NAME --help`)"
+  default: ""
+  validator: >-
+    {% if cli and not (cli | regex_search('^[A-Za-z0-9][A-Za-z0-9._-]*$')) %}
+    Use letters, digits, '.', '_' and '-'
+    {% endif %}
+
 import_contracts:
   type: bool
   help: "Check import contracts (import-linter: which modules may import which; adds `just imports`, a Code Quality step and a starter contract)?"

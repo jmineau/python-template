@@ -94,3 +94,41 @@ jobs:
 
       - name: Test
         run: uv run just test
+{%- if cli %}
+
+  # What a user gets from PyPI: the wheel in a clean environment, without the dev
+  # tools or the source tree, and its command running.
+  package:
+    name: package smoke test
+    runs-on: ubuntu-latest
+    env:
+      UV_NO_SYNC: "1"  # `just` recipes run in the environment synced below
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # setuptools-scm reads the version from tags
+
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "{{ uv_version }}"
+          python-version: "{{ python_min }}"
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Build and check the sdist and wheel
+        run: uv run just dist
+
+      - name: Install the wheel in a clean environment
+        run: |
+          uv venv .pkgtest
+          uv pip install --python .pkgtest dist/*.whl
+
+      - name: Smoke test the installed package
+        run: |
+          .pkgtest/bin/python -c "import {{ package_name }}; print({{ package_name }}.__version__)"
+          .pkgtest/bin/python -m {{ package_name }} --help
+          .pkgtest/bin/{{ cli }} --help
+{%- endif %}

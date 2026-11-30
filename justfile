@@ -24,14 +24,14 @@ test:
     # opt answers the yes/no questions: publish_to_pypi, docs_notebooks and import_contracts; it also
     # picks the versioning question's answer: calver for true, semver for false.
     for opt in true false; do
-        if [ "$opt" = true ]; then ver=calver; else ver=semver; fi
+        if [ "$opt" = true ]; then ver=calver; cli=testpackage; else ver=semver; cli=; fi
         # docs_intersphinx: one of these packages' docs with the yes answers, none with the no.
         if [ "$opt" = true ]; then links='{arlmet: https://jmineau.github.io/arl-met/stable/}'; else links='{}'; fi
         dest="$root/optional-$opt"
         echo "::group::bake optional=$opt"
         uvx copier copy --defaults --vcs-ref=HEAD \
             --data project_name="Test Package" \
-            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data import_contracts="$opt" --data versioning="$ver" \
+            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data import_contracts="$opt" --data cli="$cli" --data versioning="$ver" \
             --data docs_intersphinx="$links" \
             "$template" "$dest"
         cd "$dest"
@@ -45,6 +45,11 @@ test:
             # Branding files: with them the site gets a logo and a link preview.
             cp -r "$template/fixtures/branding/." .
             pages='session\n   guide\n   notebook'
+        fi
+        # cli: the package has a command and a __main__.py (the fixture), for the smoke test job's steps.
+        if [ "$opt" = true ]; then
+            cp -r "$template/fixtures/cli/." .
+            printf '\n[project.scripts]\ntestpackage = "testpackage.__main__:main"\n' >> pyproject.toml
         fi
         sed -i "s|^   tutorials/index$|   tutorials/index\n   $pages|" docs/index.rst
         grep -qx '   session' docs/index.rst
@@ -119,6 +124,14 @@ test:
         fi
         uv run pre-commit run --all-files
         uv run just dist
+        # cli: run the smoke test job's own steps on the wheel just built.
+        if [ "$opt" = true ]; then
+            sed -n '/^  package:/,$p' .github/workflows/tests.yml | sed -nE 's/^ +(uv venv .*|uv pip .*|\.pkgtest\/.*)$/\1/p' | bash -euxo pipefail
+            test "$(.pkgtest/bin/testpackage --help | head -1)" = "usage: testpackage [-h]"
+            rm -rf .pkgtest
+        elif grep -q 'package smoke test' .github/workflows/tests.yml; then
+            echo "A smoke test job without cli." >&2; exit 1
+        fi
         echo "::endgroup::"
 
         echo "::group::versions optional=$opt"
