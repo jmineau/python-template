@@ -158,6 +158,19 @@ test:
         fi
         echo "::endgroup::"
 
+        echo "::group::lock upgrade starts the on-demand workflows optional=$opt"
+        # Run the workflow's own loop with a stub `gh`, over the baked workflows and one
+        # more that a package adds: it starts those with workflow_dispatch and no schedule.
+        loop="$(sed -n '/^ *for file in/,/^ *done/p' .github/workflows/lock-upgrade.yml)"
+        grep -q workflow_dispatch <<<"$loop" || { echo "no dispatch loop in lock-upgrade.yml" >&2; exit 1; }
+        stub="$root/dispatch-$opt"; mkdir -p "$stub/bin"
+        printf '#!/bin/sh\necho "$3"\n' > "$stub/bin/gh" && chmod +x "$stub/bin/gh"  # gh workflow run FILE
+        printf 'on:\n  workflow_dispatch:\n' > .github/workflows/extra.yml
+        started="$(BRANCH=b PATH="$stub/bin:$PATH" bash -c "$loop" | sort | xargs)"
+        rm .github/workflows/extra.yml
+        test "$started" = "docs.yml extra.yml quality.yml tests.yml" || { echo "started: $started" >&2; exit 1; }
+        echo "::endgroup::"
+
         echo "::group::changelog draft optional=$opt"
         git_ commit --quiet --allow-empty -m "feat(io): read the new format"
         git_ commit --quiet --allow-empty -m "fix!: drop the old reader"
