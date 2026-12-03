@@ -3,24 +3,20 @@ name: Tests
 on:
   push:
     branches: [main]
-  # Every base branch, so a pull request stacked on another is checked too. `edited`
-  # covers a base change (the pull request it was stacked on merged); the jobs skip other edits
-  # (give a job you add the same `if:`).
+  # Every base branch, so a pull request stacked on another is checked too. A base change
+  # alone starts no run: rebase a stacked pull request once the one below it merges.
   pull_request:
-    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # A skipped edit run gets its own group, so it cancels no real run.
-  group: {% raw %}${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}{% endraw %}
+  group: {% raw %}${{ github.workflow }}-${{ github.ref }}{% endraw %}
   cancel-in-progress: true
 
 jobs:
   test:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: {% raw %}${{ matrix.os }} / Python ${{ matrix.python-version }}{% endraw %}
     runs-on: {% raw %}${{ matrix.os }}{% endraw %}
     strategy:
@@ -81,7 +77,6 @@ jobs:
   # pyproject.toml, locked in pixi.lock), which the job above has no access to.
   # This job runs the whole suite in it.
   pixi:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: pixi environment
     runs-on: ubuntu-latest
 
@@ -113,7 +108,6 @@ jobs:
   # The lowest versions pyproject.toml allows, on the oldest Python. Every
   # direct dependency needs a minimum: without one, uv picks its oldest release.
   floors:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: minimum dependencies / Python {{ python_min }}
     runs-on: ubuntu-latest
     env:
@@ -140,7 +134,6 @@ jobs:
   # What a user gets from PyPI: the wheel in a clean environment, without the dev
   # tools or the source tree, and its command running.
   package:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: package smoke test
     runs-on: ubuntu-latest
     env:
