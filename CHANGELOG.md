@@ -9,13 +9,15 @@ release. (`template/CHANGELOG.md` is the one generated projects start with.)
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-03
+
 ### Fixed
 
 - Editing a pull request's title or body no longer starts a run whose jobs all show as skipped beside the real ones; a base change alone starts no run, so rebase a stacked pull request once the one below it merges (ci)
 
 ### By hand after `copier update`
 
-- Remove `if: github.event.action != 'edited' || github.event.changes.base` from any job the project added by hand to the Tests, Code Quality or Documentation workflow, and `edited` from that workflow's `pull_request` types if it lists them.
+- Remove `edited` from the `pull_request` types, the `if: github.event.action != 'edited' || github.event.changes.base` lines and the `-edit` concurrency suffix from every workflow and job the project added by hand (a slow-tests workflow, a job added to Tests).
 
 ## [1.5.1] - 2026-12-03
 
@@ -182,7 +184,8 @@ release. (`template/CHANGELOG.md` is the one generated projects start with.)
 
 - Pin setup-uv to an exact release; it publishes no v10 tag (ci)
 
-[Unreleased]: https://github.com/jmineau/python-template/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/jmineau/python-template/compare/v1.5.2...HEAD
+[1.5.2]: https://github.com/jmineau/python-template/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/jmineau/python-template/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/jmineau/python-template/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/jmineau/python-template/compare/v1.4.1...v1.4.2
