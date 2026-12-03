@@ -9,6 +9,14 @@ release. (`template/CHANGELOG.md` is the one generated projects start with.)
 
 ## [Unreleased]
 
+### Fixed
+
+- Editing a pull request's title or body no longer starts a run whose jobs all show as skipped beside the real ones; a base change alone starts no run, so rebase a stacked pull request once the one below it merges (ci)
+
+### By hand after `copier update`
+
+- Remove `if: github.event.action != 'edited' || github.event.changes.base` from any job the project added by hand to the Tests, Code Quality or Documentation workflow, and `edited` from that workflow's `pull_request` types if it lists them.
+
 ## [1.5.1] - 2026-12-03
 
 ### Fixed
