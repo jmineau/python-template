@@ -9,6 +9,19 @@ release. (`template/CHANGELOG.md` is the one generated projects start with.)
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-03
+
+### Fixed
+
+- Tests, Code Quality and Documentation run on pull requests into any branch, so a pull request stacked on another is checked, and run again when its base changes (the pull request below it merged); a title or body edit starts a run that skips its jobs and cancels no real run (ci)
+- The Code Quality workflow keeps the blank lines around the Import contracts step (ci)
+- The Upgrade lock workflow's comment no longer refers to Dependabot, which projects do not use (ci)
+
+### By hand after `copier update`
+
+- A job the project added by hand to the Tests, Code Quality or Documentation workflow needs the same `if: github.event.action != 'edited' || github.event.changes.base` as the template's jobs; without it the job reruns on every title or body edit.
+- A stacked pull request that was open before the update gets checks once its head or base contains the new workflows: after the update merges, rebase (or merge `main` into) the bottom branch of each stack.
+
 ## [1.5.0] - 2026-12-02
 
 ### Added
@@ -161,7 +174,8 @@ release. (`template/CHANGELOG.md` is the one generated projects start with.)
 
 - Pin setup-uv to an exact release; it publishes no v10 tag (ci)
 
-[Unreleased]: https://github.com/jmineau/python-template/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/jmineau/python-template/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/jmineau/python-template/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/jmineau/python-template/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/jmineau/python-template/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/jmineau/python-template/compare/v1.4.0...v1.4.1
