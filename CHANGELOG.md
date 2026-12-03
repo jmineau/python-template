@@ -9,6 +9,34 @@ release. (`template/CHANGELOG.md` is the one generated projects start with.)
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-02
+
+### Added
+
+- A `versioning` question: `semver` (the default, as before) or `calver`, which writes the `YYYY.M.PATCH` rule into CONTRIBUTING.md and AGENTS.md, adds `just next-version`, and makes `just release` refuse any other version (copier)
+- A `docs_intersphinx` question: the other projects' docs to link to, as `{name: docs URL}`, which fill `intersphinx_mapping` in `docs/conf.py` (docs)
+- A `test_extras` question: the flags the tests job passes to `uv sync` to install extras (default `--all-extras`; `--extra a --extra b`; empty for none) (ci)
+- An `import_contracts` question (default no): import-linter in the dev tools, `just imports` (also run by `just quality-check`), a Code Quality step and a starter `[tool.importlinter]` contract (ci)
+- A `cli` question (default blank): a Tests job that builds the wheel, installs it in a clean environment and runs `import <package>`, `python -m <package> --help` and `<cli> --help` (ci)
+- A `pixi` question (default no): a Tests job that runs the suite in the pixi environment with coverage, a monthly `pixi-update.yml` that opens a pull request for `pixi.lock`, and a starter `[tool.pixi]` (ci)
+- The Code Quality job runs every pre-commit hook (`just pre-commit`) (ci)
+
+### Changed
+
+- The docs have one layout: `getting_started/`, `guides/`, `tutorials/`, `reference/` (API pages generated into `reference/api/`) and `development/`; `installation.rst`, `api.rst` and `contributing.rst` move into it and `usage.rst` becomes `getting_started/quickstart.rst` (docs)
+- macOS and Windows test only the oldest supported Python and 3.14; Linux tests every version (ci)
+- The Upgrade lock workflow starts every workflow that has a `workflow_dispatch` trigger and no `schedule`, not a fixed list (ci)
+- `just test` runs pytest-xdist with `--dist worksteal`, so a few slow tests no longer pile up on one worker; `just cov` lists the 25 slowest tests (ci)
+- Projects get no `.github/dependabot.yml`: the template bumps its action and hook pins every month, and they arrive with `copier update` (ci)
+- Pins: `astral-sh/setup-uv` v10.4.0, `prefix-dev/setup-pixi` v0.11.3, zizmor hook v1.33.1, validate-pyproject v0.27 (ci)
+
+### By hand after `copier update`
+
+- Answer the new questions to match what the project already does: `versioning` (`calver` only for calendar versions), `docs_intersphinx` (move the project's own entries out of `docs/conf.py` into it), `test_extras` (the extras the tests job already installed; `--all-extras` when every extra installs on every system), `import_contracts` (yes if the project has a `[tool.importlinter]`; keep its contracts and drop the starter one), `cli` (the `[project.scripts]` name; drop a hand-written wheel smoke-test job, keep project-specific steps in a workflow of the project's own), `pixi` (yes if the project has a `[tool.pixi]`; keep its table, drop a hand-written pixi job and `pixi-update.yml`).
+- The docs layout: `copier update` deletes the old `docs/installation.rst`, `api.rst`, `contributing.rst` and `usage.rst` where they were unchanged, and adds the new folders. Move the project's own pages into the folders, or delete the new pages it does not use and keep its own layout. `just build-docs` and `just clean` now delete `docs/reference/api/`: keep no hand-written file there.
+- In the Upgrade lock workflow, drop the workflow names a project added by hand.
+- With `pixi: true`, run `pixi lock` if the project has no `pixi.lock` yet.
+
 ## [1.4.2] - 2026-11-27
 
 ### Fixed
@@ -133,7 +161,11 @@ release. (`template/CHANGELOG.md` is the one generated projects start with.)
 
 - Pin setup-uv to an exact release; it publishes no v10 tag (ci)
 
-[Unreleased]: https://github.com/jmineau/python-template/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/jmineau/python-template/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/jmineau/python-template/compare/v1.4.2...v1.5.0
+[1.4.2]: https://github.com/jmineau/python-template/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/jmineau/python-template/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/jmineau/python-template/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/jmineau/python-template/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/jmineau/python-template/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/jmineau/python-template/compare/v1.2.0...v1.2.1
