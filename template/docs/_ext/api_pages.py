@@ -7,7 +7,7 @@ links to the member's own page. This extension decides what goes in the
 tables, and keeps the class docstring from describing it a second time.
 
 A member gets a row and a page when the package defines it (not when a
-pydantic model inherits it from ``BaseModel``, or an exception from
+class inherits it from another package, as an exception does from
 ``Exception``) and it is public. A member a subclass inherits from
 another class of the package is a link to that class's page for it, so
 document the base classes too (a base with no page leaves plain names).
@@ -21,7 +21,7 @@ are dropped, so nothing is described twice.
 
 A constant a class sets again in its body, which a base class of the package
 declares, always gets a row and a page, so the page shows the value that
-class gives it (``BB_205.model = '2b_205'``). The description is the base
+class gives it (``Child.unit = 'ppm'``). The description is the base
 class's ``#:`` comment, which autodoc inherits. Where there is none, the
 class docstring's Attributes entry stays beside the row.
 
@@ -87,8 +87,7 @@ def _defined_here(cls: type, name: str) -> bool:
     Whether *cls*'s package defines its member *name*.
 
     A method that overrides a method of a base class from another package
-    counts. A data attribute that does, such as a pydantic model's
-    ``model_config``, does not.
+    counts; a data attribute that overrides one does not.
     """
     owner = _owner(cls, name)
     if owner is None or _package(owner) != _package(cls):
