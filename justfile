@@ -181,7 +181,9 @@ test:
             export PIXI_CACHE_DIR="$root/pixi-cache"
             # pixi-update.yml opens its pull request the way lock-upgrade.yml does.
             grep -q 'chore(deps): update pixi.lock' .github/workflows/pixi-update.yml
-            ! grep -q 'set -o pipefail\|switch --create' .github/workflows/pixi-update.yml
+            if grep -q 'set -o pipefail\|switch --create' .github/workflows/pixi-update.yml; then
+                echo "pixi-update.yml opens its pull request its own way again." >&2; exit 1
+            fi
             pixi lock
             sed -n '/^  pixi:/,/Upload coverage/p' .github/workflows/tests.yml | sed -nE 's/^ +run: (pixi run .*)$/\1/p' | bash -euxo pipefail
             test -s coverage.xml
