@@ -16,7 +16,20 @@ copier copy gh:jmineau/python-template my-package
 ```
 
 Copier asks a few questions and prints the next steps (`uv lock`, `git init`,
-`uv sync`, `uv run pre-commit install`). Later, from inside the project:
+`uv sync`, `uv run pre-commit install`). The author questions have no defaults; to
+answer them once for every template, put them in copier's [user settings](https://copier.readthedocs.io/en/stable/settings/)
+(`~/.config/copier/settings.yml`):
+
+```yaml
+defaults:
+  full_name: Ada Lovelace
+  email: ada@example.org
+  github_username: ada
+  orcid: 0000-0000-0000-0000
+  affiliation: Analytical Engine Society
+```
+
+Later, from inside the project:
 
 ```bash
 copier update                   # pull in template changes since your last copy/update
@@ -29,8 +42,8 @@ git-style markers) and commit it like any other change.
 
 | Question | Default | Notes |
 |---|---|---|
-| `full_name`, `email`, `github_username` | James Mineau | Author and repository owner |
-| `orcid`, `affiliation` | James's | For CITATION.cff and Zenodo; may be blank |
+| `full_name`, `email`, `github_username` | — | Author and repository owner; required, so `--defaults` needs them as `--data` |
+| `orcid`, `affiliation` | blank | For CITATION.cff and Zenodo |
 | `project_name` | — | Human-readable, e.g. "My Package"; no `"` or `\` |
 | `repository_name` | from `project_name` | `my-package` |
 | `distribution_name` | from `repository_name` | The `pip install` / PyPI name |
@@ -57,7 +70,8 @@ first time is by hand; `copier update` takes over from then on.
    compare it with the package:
 
    ```bash
-   copier copy --defaults --data project_name=mypkg --data publish_to_pypi=true ... \
+   copier copy --defaults --data project_name=mypkg --data full_name=... --data email=... --data github_username=... \
+       --data publish_to_pypi=true ... \
        gh:jmineau/python-template /tmp/mypkg-baked
    diff -ru /tmp/mypkg-baked mypkg
    ```

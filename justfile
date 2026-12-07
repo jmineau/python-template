@@ -9,7 +9,7 @@ list:
 # Generate a project from the working tree (uncommitted changes included)
 bake dest=(tmp / "python-template-bake") *data:
     rm -rf {{ dest }}
-    uvx copier copy --defaults --vcs-ref=HEAD --data project_name="Test Package" {{ data }} . {{ dest }}
+    uvx copier copy --defaults --vcs-ref=HEAD --data project_name="Test Package" --data full_name="Test Author" --data email=test@example.invalid --data github_username=testuser {{ data }} . {{ dest }}
     @echo "Baked into {{ dest }}"
 
 # Bake with every yes/no question answered yes (versioning calver), then no (semver), and run every check, release step and version check in each
@@ -20,12 +20,14 @@ test:
     root="{{ tmp }}/python-template-test"
     rm -rf "$root"
     mkdir -p "$root"
+    # The author questions have no defaults.
+    author=(--data full_name="Test Author" --data email=test@example.invalid --data github_username=testuser)
     git_() { git -c user.name="Template Test" -c user.email="test@example.invalid" "$@"; }
     # opt answers the yes/no questions: publish_to_pypi, docs_notebooks, import_contracts and pixi; it also
     # picks the versioning question's answer: calver for true, semver for false.
     # An answer that goes into quoted strings may not hold a " (or a \: the same check).
     for q in full_name affiliation project_name project_short_description; do
-        if uvx copier copy --defaults --vcs-ref=HEAD --data project_name="Test Package" --data "$q"='A "quoted" one' \
+        if uvx copier copy --defaults --vcs-ref=HEAD "${author[@]}" --data project_name="Test Package" --data "$q"='A "quoted" one' \
             "$template" "$root/quoted-$q" >/dev/null 2>&1; then
             echo "$q accepts a quote." >&2; exit 1
         fi
@@ -36,7 +38,7 @@ test:
         if [ "$opt" = true ]; then links='{arlmet: https://jmineau.github.io/arl-met/stable/}'; else links='{}'; fi
         dest="$root/optional-$opt"
         echo "::group::bake optional=$opt"
-        uvx copier copy --defaults --vcs-ref=HEAD \
+        uvx copier copy --defaults --vcs-ref=HEAD "${author[@]}" \
             --data project_name="Test Package" \
             --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data import_contracts="$opt" --data cli="$cli" --data test_extras="$extras" --data pixi="$opt" --data versioning="$ver" \
             --data docs_intersphinx="$links" \
