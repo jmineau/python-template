@@ -57,6 +57,6 @@ do by hand, and use them as the release notes.
 - Keep generated projects passing `just test`, repo-review, actionlint and zizmor.
 - Reference actions by a tag that exists. Most publish moving major tags
   (`actions/checkout@v7`); astral-sh/setup-uv stopped doing so in v8, so it is
-  pinned to an exact release (`@v10.2.0`). The Bump pins workflow
+  pinned to an exact release. The Bump pins workflow
   (`.github/workflows/bump-pins.yml`) keeps the pins current, in the same form.
 - Commit messages follow Conventional Commits.

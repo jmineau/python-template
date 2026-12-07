@@ -157,6 +157,8 @@ test:
             grep -qF 'square(3) = 9' docs/_build/html/notebook.html
             grep -q '<img' docs/_build/html/notebook.html
         fi
+        # The installation page leaves the developer setup to the contributing page, and links it.
+        grep -q 'href="../development/contributing.html"' docs/_build/html/getting_started/installation.html
         # The setup steps a new contributor copies work as written: just is in .venv, not on PATH.
         if grep -nE '^ *just ' README.md docs/getting_started/installation.rst; then
             echo "A setup page runs a bare just." >&2; exit 1

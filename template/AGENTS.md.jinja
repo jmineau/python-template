@@ -33,7 +33,6 @@ runs the same recipes.
 
 | Task | Command |
 |---|---|
-| Set up / refresh `.venv` | `uv sync` |
 | Everything CI checks | `just quality-check` |
 | Tests (no network/slow) | `just test` (parallel; extra args go to pytest) |
 | Tests with every dependency at its minimum | `just sync-floors`, then `just test` |
@@ -45,8 +44,7 @@ runs the same recipes.
 | Build and check dists | `just dist` |
 | Draft the changelog entries (at release) | `just changelog` |
 
-After editing dependencies in `pyproject.toml`, run `uv lock` and commit
-`uv.lock` in the same commit.
+Setup, and what to do after changing dependencies, are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Conventions
 
