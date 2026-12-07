@@ -125,7 +125,7 @@ jobs:
           python-version: "{{ python_min }}"
 
       - name: Install
-        run: uvx --from rust-just just sync-floors
+        run: uvx --from rust-just just sync-floors "{{ test_extras }}"
 
       - name: Test
         run: uv run just test
