@@ -25,11 +25,16 @@ jobs:
           persist-credentials: false
           fetch-depth: 0  # copier renders from git
 
-      - uses: astral-sh/setup-uv@v10.2.0
-        with:
-          version: "0.12.23"  # keep equal to uv_version in copier.yml
+      - name: Read uv_version from copier.yml
+        id: uv
+        run: |
+          echo "version=$(sed -nE '/^uv_version:/,/default:/ s/^ *default: "(.*)"/\1/p' copier.yml)" >> "$GITHUB_OUTPUT"
 
-      - uses: prefix-dev/setup-pixi@v0.11.2
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: ${{ steps.uv.outputs.version }}
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
         with:
           run-install: false  # just test locks and builds the environment in a baked project
           cache: false
