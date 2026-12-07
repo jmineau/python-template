@@ -187,6 +187,7 @@ test:
                 echo "pixi-update.yml opens its pull request its own way again." >&2; exit 1
             fi
             pixi lock
+            grep -q 'osx-arm64' pixi.lock  # a contributor on a Mac can install it too
             sed -n '/^  pixi:/,/Upload coverage/p' .github/workflows/tests.yml | sed -nE 's/^ +run: (pixi run .*)$/\1/p' | bash -euxo pipefail
             test -s coverage.xml
             rm -rf pixi.lock .pixi coverage.xml
