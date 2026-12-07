@@ -49,15 +49,7 @@ def _package(obj: object) -> str:
 
 def _owner(cls: type, name: str) -> type | None:
     """Return the class in *cls*'s MRO that defines *name*, if any."""
-    for klass in cls.__mro__:
-        if name in vars(klass):
-            return klass
-        try:
-            if name in inspect.get_annotations(klass):
-                return klass
-        except Exception:  # an annotation that cannot be evaluated
-            continue
-    return None
+    return next((klass for klass in cls.__mro__ if _declared(klass, name)), None)
 
 
 def _is_method(owner: type, name: str) -> bool:
@@ -71,15 +63,15 @@ def _is_method(owner: type, name: str) -> bool:
     value = vars(owner).get(name)
     if not (callable(value) or isinstance(value, ROUTINES)):
         return False
-    return not any(_annotated(klass, name) for klass in owner.__mro__)
+    return not any(name in _annotations(klass) for klass in owner.__mro__)
 
 
-def _annotated(klass: type, name: str) -> bool:
-    """Whether *klass* annotates *name* in its own body."""
+def _annotations(klass: type) -> dict[str, object]:
+    """Return the annotations in *klass*'s own body, none if one cannot be evaluated."""
     try:
-        return name in inspect.get_annotations(klass)
+        return inspect.get_annotations(klass)
     except Exception:  # an annotation that cannot be evaluated
-        return False
+        return {}
 
 
 def _defined_here(cls: type, name: str) -> bool:
@@ -116,18 +108,15 @@ def _has_own_doc(cls: type, name: str) -> bool:
     return (owner.__qualname__, name) in _attr_docs(owner.__module__)
 
 
-def _is_routine(cls: type, name: str) -> bool:
-    """Whether member *name* is a method or property, rather than data."""
+def _is_field(cls: type, name: str) -> bool:
+    """Whether member *name* of *cls* is data, not a method or property."""
     owner = _owner(cls, name)
-    return owner is not None and _is_method(owner, name)
+    return owner is not None and not _is_method(owner, name)
 
 
 def _declared(klass: type, name: str) -> bool:
     """Whether *klass* declares *name*, with a value or an annotation alone."""
-    try:
-        return name in vars(klass) or name in inspect.get_annotations(klass)
-    except Exception:  # an annotation that cannot be evaluated
-        return name in vars(klass)
+    return name in vars(klass) or name in _annotations(klass)
 
 
 def _is_override(cls: type, name: str) -> bool:
@@ -193,7 +182,11 @@ def _has_page(cls: type, name: str) -> bool:
         return True
     # Undocumented: a row only for a method or property the class docstring
     # does not describe either.
-    return _is_routine(cls, name) and name not in _described_attributes(cls)
+    return (
+        owner is not None
+        and _is_method(owner, name)
+        and name not in _described_attributes(cls)
+    )
 
 
 def _page_describes(cls: type, name: str) -> bool:
@@ -295,16 +288,13 @@ class ClassPage:
         cls = _import_class(fullname)
         if cls is None:
             return []
-        return [
-            name
-            for name in names
-            if (owner := _owner(cls, name)) and not _is_method(owner, name)
-        ]
+        return [name for name in names if _is_field(cls, name)]
 
     def is_field(self, fullname: str) -> bool:
         """Whether member *fullname* is a field with a function as default."""
         cls_name, _, name = fullname.rpartition(".")
-        return name in self.fields(cls_name, [name])
+        cls = _import_class(cls_name)
+        return cls is not None and _is_field(cls, name)
 
     def has_bases(self, fullname: str) -> bool:
         """Whether the class has a base other than ``object``."""
