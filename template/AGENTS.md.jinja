@@ -73,6 +73,9 @@ Setup, and what to do after changing dependencies, are in [CONTRIBUTING.md](CONT
   shows an empty row.
 - pyrefly must pass with no errors; suppress with `# pyrefly: ignore[<code>]` on the
   line above, with a reason.
+- Import an optional extra with `import_optional(name, extra)` from `_optional.py`, never a
+  bare `try/except ImportError`: it names the extra only when `name` itself is missing, so a
+  dependency that is installed but broken shows its own error.
 - The library never configures logging; modules use `logging.getLogger(__name__)`.
 
 ## Examples in the docs

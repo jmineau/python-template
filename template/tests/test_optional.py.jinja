@@ -1,0 +1,22 @@
+"""Test the optional-import helper."""
+
+import pytest
+
+from {{ package_name }}._optional import import_optional
+
+
+def test_an_installed_module_is_returned():
+    assert import_optional("json", "extra").__name__ == "json"
+
+
+def test_a_missing_module_names_the_extra():
+    with pytest.raises(ImportError, match=r"{{ distribution_name }}\[extra\]"):
+        import_optional("not_a_real_package_xyz", "extra")
+
+
+def test_a_missing_package_the_module_needs_is_raised_unchanged(tmp_path, monkeypatch):
+    # An installed module whose own import fails is a broken install, not a missing extra.
+    (tmp_path / "half_installed.py").write_text("import not_a_real_package_xyz\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    with pytest.raises(ModuleNotFoundError, match="not_a_real_package_xyz"):
+        import_optional("half_installed", "extra")
