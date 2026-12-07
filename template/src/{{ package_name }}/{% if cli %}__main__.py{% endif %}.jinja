@@ -1,0 +1,16 @@
+"""Command line entry point of {{ project_name }}."""
+
+import argparse
+
+
+def main() -> None:
+    """Parse the command line, which has no options but ``--help``."""
+    parser = argparse.ArgumentParser(
+        prog="{{ cli }}",
+        description="{{ project_short_description }}",
+    )
+    parser.parse_args()
+
+
+if __name__ == "__main__":
+    main()
