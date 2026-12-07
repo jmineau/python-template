@@ -33,7 +33,7 @@ shows them all).
 {%- if import_contracts %}
 | `just imports` | check the import contracts in `pyproject.toml` (`[tool.importlinter]`) |
 {%- endif %}
-| `just test` | pytest in parallel, skipping tests marked `network` or `slow`; it also runs the `>>>` examples in the docstrings under `src/` (extra args go to pytest; plain `uv run pytest` runs serially, for debugging) |
+| `just test` | pytest in parallel; like every pytest run, it skips tests marked `network` or `slow` (`uv run pytest -m network` runs them); it also runs the `>>>` examples in the docstrings under `src/` (extra args go to pytest; plain `uv run pytest` runs serially, for debugging) |
 | `just sync-floors` | install every dependency at the minimum `pyproject.toml` declares (then `just test`); CI does this in its "minimum dependencies" job, so give each direct dependency a minimum |
 | `just format` | fix lint and format the code with ruff |
 | `just build-docs` | build the HTML docs into `docs/_build/`, running every example; warnings are errors |

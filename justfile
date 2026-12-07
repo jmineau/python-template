@@ -76,6 +76,10 @@ test:
         collected="$(uv run pytest --collect-only -q)"
         grep -qF 'src/testpackage/plotting.py::testpackage.plotting.square' <<<"$collected"
         grep -qF 'tests/test_pkg.py::test_version' <<<"$collected"
+        # A plain pytest run skips the network and slow tests; -m brings them back.
+        if grep -qF 'test_marks.py' <<<"$collected"; then echo "pytest collected a network or slow test." >&2; exit 1; fi
+        uv run pytest --collect-only -q -m network | grep -qF 'tests/test_marks.py::test_needs_network'
+        uv run pytest --collect-only -q -m slow | grep -qF 'tests/test_marks.py::test_is_slow'
         uv run just build-docs
         # The examples ran: each page's output and figures are in its HTML.
         sed 's/<[^>]*>//g' docs/_build/html/session.html | grep -qF 'square(5) = 25'
