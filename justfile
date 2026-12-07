@@ -206,6 +206,9 @@ test:
         test "$(uv run python -m setuptools_scm)" = 0.1.0
         test "$(uv run python -c 'import testpackage; print(testpackage.__version__)')" = 0.1.0
         ls dist/test_package-0.1.0.tar.gz dist/test_package-0.1.0-py3-none-any.whl
+        # The command `just release` runs before it tags: it works in the src layout, and finds nothing new since the tag.
+        grep -q 'griffe check testpackage --search src' justfile
+        uv run --no-sync griffe check testpackage --search src --against v0.1.0
         test -z "$(git status --porcelain)" || { git status --short; echo "Checks left the tree dirty." >&2; exit 1; }
         git_ commit --quiet --allow-empty -m "chore: a commit after the release"
         uv sync --locked  # cache-keys: the new commit rebuilds the editable install
