@@ -42,6 +42,7 @@ test:
             --data docs_intersphinx="$links" \
             "$template" "$dest"
         cd "$dest"
+        grep -qx 'required-version = ">=0.12"' pyproject.toml  # a fixed minimum, whatever uv_version is
         # Examples that run when the docs build: a figure in a docstring and an .rst
         # page with IPython blocks; with docs_notebooks, a Markdown page with a code
         # cell and a notebook too.
