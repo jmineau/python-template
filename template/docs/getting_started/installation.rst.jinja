@@ -28,6 +28,6 @@ Development uses `uv <https://docs.astral.sh/uv/>`_ and `just <https://just.syst
    cd {{ repository_name }}
    uv sync                    # creates .venv with the package and the dev tools
    uv run pre-commit install
-   just quality-check
+   uv run just quality-check
 
 See `CONTRIBUTING.md <https://github.com/{{ github_username }}/{{ repository_name }}/blob/main/CONTRIBUTING.md>`_ for the full workflow.
