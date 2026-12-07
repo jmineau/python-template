@@ -53,7 +53,7 @@ jobs:
       - name: Update pixi.lock
         id: update
         run: |
-          set -o pipefail
+          set -euo pipefail
           pixi update 2>&1 | tee "$RUNNER_TEMP/changes.txt"
           if git diff --quiet -- pixi.lock; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -67,12 +67,13 @@ jobs:
         env:
           GH_TOKEN: {% raw %}${{ github.token }}{% endraw %}
         run: |
+          set -euo pipefail
           gh auth setup-git
-          git switch --create "$BRANCH"
+          git checkout --quiet -b "$BRANCH"
           git add pixi.lock
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --quiet -m "build(deps): update pixi.lock"
-          git push --force --quiet origin "HEAD:refs/heads/$BRANCH"
+            commit --quiet -m "chore(deps): update pixi.lock"
+          git push --quiet --force origin "$BRANCH"  # the branch belongs to this workflow
 
           {
             echo "\`pixi update\` moved \`pixi.lock\` to the newest versions \`pyproject.toml\` allows ([workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)). Nothing else changes."
@@ -89,7 +90,7 @@ jobs:
             gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
             url="$(gh pr view "$number" --json url --jq .url)"
           else
-            url="$(gh pr create --head "$BRANCH" --base main --title "build(deps): update pixi.lock" \
+            url="$(gh pr create --head "$BRANCH" --base main --title "chore(deps): update pixi.lock" \
               --body-file "$RUNNER_TEMP/body.md")"
           fi
           echo "Pull request: $url" >> "$GITHUB_STEP_SUMMARY"
