@@ -46,11 +46,6 @@ test:
             cp -r "$template/fixtures/branding/." .
             pages='session\n   guide\n   notebook'
         fi
-        # cli: the package has a command and a __main__.py (the fixture), for the smoke test job's steps.
-        if [ "$opt" = true ]; then
-            cp -r "$template/fixtures/cli/." .
-            printf '\n[project.scripts]\ntestpackage = "testpackage.__main__:main"\n' >> pyproject.toml
-        fi
         sed -i "s|^   tutorials/index$|   tutorials/index\n   $pages|" docs/index.rst
         grep -qx '   session' docs/index.rst
         git_ init --quiet && git_ checkout --quiet -b main
@@ -124,13 +119,13 @@ test:
         fi
         uv run pre-commit run --all-files
         uv run just dist
-        # cli: run the smoke test job's own steps on the wheel just built.
+        # cli: the template writes the command and its __main__.py; run the smoke test job's own steps on the wheel just built.
         if [ "$opt" = true ]; then
             sed -n '/^  package:/,$p' .github/workflows/tests.yml | sed -nE 's/^ +(uv venv .*|uv pip .*|\.pkgtest\/.*)$/\1/p' | bash -euxo pipefail
             test "$(.pkgtest/bin/testpackage --help | head -1)" = "usage: testpackage [-h]"
             rm -rf .pkgtest
-        elif grep -q 'package smoke test' .github/workflows/tests.yml; then
-            echo "A smoke test job without cli." >&2; exit 1
+        elif grep -q 'package smoke test' .github/workflows/tests.yml || grep -q 'project.scripts' pyproject.toml || test -e src/testpackage/__main__.py; then
+            echo "A command or smoke test job without cli." >&2; exit 1
         fi
         # pixi: lock the environment, then run the pixi job's own test command in it.
         if [ "$opt" = true ]; then

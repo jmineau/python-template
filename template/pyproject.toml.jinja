@@ -23,6 +23,11 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = []
+{%- if cli %}
+
+[project.scripts]
+"{{ cli }}" = "{{ package_name }}.__main__:main"  # a name with a dot is a quoted key
+{%- endif %}
 
 [project.urls]
 Homepage = "https://github.com/{{ github_username }}/{{ repository_name }}"
