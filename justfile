@@ -102,6 +102,33 @@ test:
         test ! -e "$api/testpackage.fields.Logger.echo.html"
         sed 's/<[^>]*>//g' "$api/testpackage.fields.Logger.html" | grep -q 'Where a copy goes'
         test -e "$api/testpackage.fields.Logger.send.html"
+        # A class page lists its members in tables, a page each (zoo/animals.py). The class
+        # docstring's Methods section, and the Attributes entry of a member with a page, are
+        # dropped so nothing shows twice; an attribute only the docstring describes stays, with no page.
+        text() { sed 's/<[^>]*>//g' "$api/$1.html"; }
+        z=testpackage.zoo.animals
+        text $z.Animal | grep -q 'Make its sound'
+        text $z.Animal | grep -q 'How many legs it stands on'
+        text $z.Animal | grep -q 'Its tail, described only in the class docstring'
+        if text $z.Animal | grep -q 'Listed in the class docstring only\|The legs entry in the class docstring'; then
+            echo "A class page shows its docstring's Methods or Attributes entries again." >&2; exit 1
+        fi
+        test -e "$api/$z.Animal.speak.html"
+        test -e "$api/$z.Animal.legs.html"
+        test ! -e "$api/$z.Animal.tail.html"
+        # A subclass links to the base class's pages; a private mixin's members are its own.
+        text $z.Dog | grep -q 'From Animal: legs, speak'
+        test -e "$api/$z.Dog.walk.html"
+        test -e "$api/$z.Dog.fetch.html"
+        test ! -e "$api/$z.Dog.speak.html"
+        test ! -e "$api/$z.Dog.legs.html"
+        # An enum's members are listed on its page.
+        text $z.Color | grep -q "BROWN = "
+        test ! -e "$api/$z.Color.BROWN.html"
+        # A package page lists what it re-exports, without a second page for it.
+        text testpackage.zoo | grep -q 'Exported from submodules'
+        text testpackage.zoo | grep -q 'The colors a coat can have'
+        test ! -e "$api/testpackage.zoo.Animal.html"
         grep -q 'og:description' docs/_build/html/index.html
         # session.rst's arlmet.Catalog links to arl-met's docs only through docs_intersphinx.
         if [ "$opt" = true ]; then
