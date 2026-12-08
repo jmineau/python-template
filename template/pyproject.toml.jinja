@@ -86,7 +86,8 @@ include_external_packages = true  # so a contract can name a third-party package
 # An import used only for type hints is not a dependency at run time.
 exclude_type_checking_imports = true
 
-# A starter contract; replace it with the package's layers (`type = "layers"`).
+# A starter contract. Keep it and add the package's own contracts below it (say, `type = "layers"`):
+# a project that replaces the block loses this one, which only the template carries.
 [[tool.importlinter.contracts]]
 name = "The package does not import its test framework"
 type = "forbidden"

@@ -80,6 +80,8 @@ test:
         if grep -qF 'test_marks.py' <<<"$collected"; then echo "pytest collected a network or slow test." >&2; exit 1; fi
         uv run pytest --collect-only -q -m network | grep -qF 'tests/test_marks.py::test_needs_network'
         uv run pytest --collect-only -q -m slow | grep -qF 'tests/test_marks.py::test_is_slow'
+        # The test job's steps run in bash on every system, Windows included.
+        grep -q 'shell: bash' .github/workflows/tests.yml
         uv run just build-docs
         # The examples ran: each page's output and figures are in its HTML.
         sed 's/<[^>]*>//g' docs/_build/html/session.html | grep -qF 'square(5) = 25'
