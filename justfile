@@ -24,14 +24,14 @@ test:
     # opt answers the yes/no questions: publish_to_pypi, docs_notebooks, import_contracts and pixi; it also
     # picks the versioning question's answer: calver for true, semver for false.
     for opt in true false; do
-        if [ "$opt" = true ]; then ver=calver; cli=testpackage; else ver=semver; cli=; fi
+        if [ "$opt" = true ]; then ver=calver; cli=testpackage; extras=--all-extras; else ver=semver; cli=; extras=; fi
         # docs_intersphinx: one of these packages' docs with the yes answers, none with the no.
         if [ "$opt" = true ]; then links='{arlmet: https://jmineau.github.io/arl-met/stable/}'; else links='{}'; fi
         dest="$root/optional-$opt"
         echo "::group::bake optional=$opt"
         uvx copier copy --defaults --vcs-ref=HEAD \
             --data project_name="Test Package" \
-            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data import_contracts="$opt" --data cli="$cli" --data pixi="$opt" --data versioning="$ver" \
+            --data publish_to_pypi="$opt" --data docs_notebooks="$opt" --data import_contracts="$opt" --data cli="$cli" --data test_extras="$extras" --data pixi="$opt" --data versioning="$ver" \
             --data docs_intersphinx="$links" \
             "$template" "$dest"
         cd "$dest"
@@ -214,8 +214,10 @@ test:
         echo "::endgroup::"
 
         echo "::group::minimum dependencies optional=$opt"
-        # What the Tests workflow's floors job runs; last, because it replaces .venv.
-        just sync-floors
+        # What the Tests workflow's floors job runs, with the extras the test job installs; last, because it replaces .venv.
+        floors="$(sed -nE 's/^ +run: uvx --from rust-just (just sync-floors.*)$/\1/p' .github/workflows/tests.yml)"
+        test "$floors" = "just sync-floors \"$extras\"" || { echo "floors job runs: $floors" >&2; exit 1; }
+        eval "$floors"
         UV_NO_SYNC=1 uv run just test
         echo "::endgroup::"
         cd "$template"
