@@ -120,7 +120,9 @@ python-version = "{{ python_min }}"  # as CI checks, against the oldest supporte
 minversion = "9.0"
 testpaths = ["tests", "src"]  # src: the docstring examples (--doctest-modules below)
 strict = true  # strict markers, config, xfail and parametrize ids
-addopts = ["-ra", "--doctest-modules"]  # run the `>>>` examples in docstrings as tests
+# `-m`: a plain pytest run skips the markers below, as `just test` and CI do. A later
+# `-m` replaces it (`pytest -m network`); a project that adds a marker extends the expression.
+addopts = ["-ra", "--doctest-modules", "-m", "not network and not slow"]  # run the `>>>` examples in docstrings as tests
 log_level = "INFO"  # show captured logs for failing tests
 # Warnings are errors, so deprecations surface early. Ignore a specific
 # third-party warning with e.g. "ignore:some message:DeprecationWarning:pkg".
