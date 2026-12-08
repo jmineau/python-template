@@ -188,6 +188,7 @@ test:
             fi
             pixi lock
             grep -q 'osx-arm64' pixi.lock  # a contributor on a Mac can install it too
+            if grep -q 'win-64\|osx-64' pixi.lock; then echo "pixi.lock names a platform the starter does not lock." >&2; exit 1; fi
             sed -n '/^  pixi:/,/Upload coverage/p' .github/workflows/tests.yml | sed -nE 's/^ +run: (pixi run .*)$/\1/p' | bash -euxo pipefail
             test -s coverage.xml
             rm -rf pixi.lock .pixi coverage.xml
