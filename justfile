@@ -23,6 +23,13 @@ test:
     git_() { git -c user.name="Template Test" -c user.email="test@example.invalid" "$@"; }
     # opt answers the yes/no questions: publish_to_pypi, docs_notebooks, import_contracts and pixi; it also
     # picks the versioning question's answer: calver for true, semver for false.
+    # An answer that goes into quoted strings may not hold a " (or a \: the same check).
+    for q in full_name affiliation project_name project_short_description; do
+        if uvx copier copy --defaults --vcs-ref=HEAD --data project_name="Test Package" --data "$q"='A "quoted" one' \
+            "$template" "$root/quoted-$q" >/dev/null 2>&1; then
+            echo "$q accepts a quote." >&2; exit 1
+        fi
+    done
     for opt in true false; do
         if [ "$opt" = true ]; then ver=calver; cli=testpackage; extras=--all-extras; else ver=semver; cli=; extras=; fi
         # docs_intersphinx: one of these packages' docs with the yes answers, none with the no.
@@ -172,6 +179,11 @@ test:
         if [ "$opt" = true ]; then
             command -v pixi >/dev/null || { echo "pixi is not installed (https://pixi.sh)." >&2; exit 1; }
             export PIXI_CACHE_DIR="$root/pixi-cache"
+            # pixi-update.yml opens its pull request the way lock-upgrade.yml does.
+            grep -q 'chore(deps): update pixi.lock' .github/workflows/pixi-update.yml
+            if grep -q 'set -o pipefail\|switch --create' .github/workflows/pixi-update.yml; then
+                echo "pixi-update.yml opens its pull request its own way again." >&2; exit 1
+            fi
             pixi lock
             sed -n '/^  pixi:/,/Upload coverage/p' .github/workflows/tests.yml | sed -nE 's/^ +run: (pixi run .*)$/\1/p' | bash -euxo pipefail
             test -s coverage.xml

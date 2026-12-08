@@ -64,8 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     # One deploy per ref at a time. A single queue for every ref would let a newer
     # waiting run cancel the waiting one (GitHub keeps one pending run per group),
-    # dropping a release's docs. Two refs deploying at once: the later push is
-    # rejected and the run fails; re-run it.
+    # dropping a release's docs.
     concurrency:
       group: {% raw %}docs-deploy-${{ github.ref }}{% endraw %}
       cancel-in-progress: false
