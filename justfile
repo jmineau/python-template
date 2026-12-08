@@ -155,6 +155,10 @@ test:
             echo "A setup page runs a bare just." >&2; exit 1
         fi
         uv run pre-commit run --all-files
+        # Code Quality's pre-commit step skips the hooks its lint and type steps already run:
+        # the SKIP list must name real hooks, so that all three show as skipped.
+        skip="$(sed -nE 's/^ +SKIP: (.*)$/\1/p' .github/workflows/quality.yml)"
+        test "$(SKIP="$skip" uv run just pre-commit | grep -cE '^(ruff check|ruff format|pyrefly)\.+Skipped$')" = 3
         uv run just dist
         # cli: the template writes the command and its __main__.py; run the smoke test job's own steps on the wheel just built.
         if [ "$opt" = true ]; then

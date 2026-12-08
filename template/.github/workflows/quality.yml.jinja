@@ -53,6 +53,10 @@ jobs:
         if: {% raw %}${{ !cancelled() }}{% endraw %}
         run: uv run just docstr
 
+      # The hooks that read files (YAML, TOML, workflows, the lockfile) otherwise run
+      # only on a contributor's machine; ruff and pyrefly ran above.
       - name: Pre-commit hooks
         if: {% raw %}${{ !cancelled() }}{% endraw %}
+        env:
+          SKIP: ruff-check,ruff-format,pyrefly
         run: uv run just pre-commit
