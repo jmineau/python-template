@@ -146,14 +146,14 @@ test:
         if [ "$opt" = true ]; then
             grep -q 'href="https://jmineau.github.io/arl-met/stable/[^"]*arlmet.Catalog' docs/_build/html/session.html
         else
-            ! grep -q 'jmineau.github.io/arl-met' docs/_build/html/session.html
+            if grep -q 'jmineau.github.io/arl-met' docs/_build/html/session.html; then echo "session.html links arl-met without docs_intersphinx." >&2; exit 1; fi
         fi
         if [ "$opt" = true ]; then
             grep -q '_static/logo.svg' docs/_build/html/index.html
             grep -q 'og:image.*social-preview.png' docs/_build/html/index.html
         else
-            ! grep -q 'og:image' docs/_build/html/index.html
-            ! grep -q '_static/logo.svg' docs/_build/html/index.html
+            if grep -q 'og:image' docs/_build/html/index.html; then echo "index.html has a link preview without branding files." >&2; exit 1; fi
+            if grep -q '_static/logo.svg' docs/_build/html/index.html; then echo "index.html has a logo without branding files." >&2; exit 1; fi
         fi
         if [ "$opt" = true ]; then
             grep -qF 'square(4) = 16' docs/_build/html/guide.html
@@ -273,7 +273,7 @@ test:
         grep -q '^### Added' <<<"$notes"
         grep -qF -- '- Read the new format (io)' <<<"$notes"
         grep -qF -- '- **Breaking:** Drop the old reader' <<<"$notes"
-        ! grep -q 'a commit after the release' <<<"$notes"  # chore commits are left out
+        if grep -qi 'a commit after the release' <<<"$notes"; then echo "The changelog draft lists a chore commit." >&2; exit 1; fi
         echo "::endgroup::"
 
         echo "::group::minimum dependencies optional=$opt"
