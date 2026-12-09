@@ -125,6 +125,44 @@ first time is by hand; `copier update` takes over from then on.
      branches and tags > Selected, add the tag rule `v*`, so only a release
      tag can publish.
 
+## Moving a package onto the docs layout
+
+The template's docs have one layout: `getting_started/`, `guides/`, `tutorials/`,
+`reference/` (the generated API pages in `reference/api/`) and `development/`.
+`copier update` keeps a package's own pages where they are, so a package adopted
+before the layout moves its pages itself. A package with nothing for a folder
+leaves it out of `index.rst` (runtraj has no `tutorials/`).
+
+Every move is the same four things:
+
+1. Move each page into its folder, then fix each `toctree` and `:doc:` link;
+   `index.rst` lists the section indexes.
+2. Point the API pages at `reference/api/`: `:toctree: api` in the reference
+   pages that list the API, and the template's `.gitignore` line and `just`
+   recipes (`build-docs`, `docs-serve`'s `--re-ignore`, `clean`). Also anything
+   else that names the old folder (`exclude_patterns` in `docs/conf.py`, a test
+   that skips generated pages, `AGENTS.md`).
+3. Fix the links outside `docs/`: `README.md`, `CONTRIBUTING.md`, `AGENTS.md`
+   and the docstrings.
+4. `just build-docs`: warnings are errors, so a broken link fails the build.
+
+A moved page has a new URL. The versioned docs keep the old versions at the old
+URLs, but a link to `stable/<old page>` breaks, so move pages together with a
+change that already rewrites them.
+
+What it takes in each package, checked on 2026-12-09 against the default branch
+of each (all on template v1.5.2):
+
+| Package | Docs now | What moving takes |
+|---|---|---|
+| PYSTILT | On the layout, API pages in `reference/_api/` | Rename it to `reference/api/` in the `:toctree: _api` lines, `.gitignore`, the three `justfile` lines (`build-docs`, `docs-serve`, `clean`; the template's replace the hand-edited ones), `exclude_patterns` in `docs/conf.py` and the `_api` filter in `tests/test_docs_examples.py` |
+| runtraj | The same, no `tutorials/` | The same rename; its `.gitignore` already lists `reference/api/` |
+| uataq | `getting_started/`, `guides/`, `reference/`; `contributing.rst` at the top; API pages in `docs/api/` | `contributing.rst` to `development/`; `docs/api/` to `reference/api/`: the `:toctree: ../api` lines in `reference/functions_and_modules.rst` become `api`, plus `.gitignore`, the `justfile` and the `docs/api/` sentence in `contributing.rst` |
+| fips | `getting_started/`, `user_guide/` (13 pages and `examples/`), `reference/`; API pages already in `reference/api/` | `user_guide/` to `guides/`, `user_guide/examples/` to `tutorials/`, a `development/` with the contributing page; links to `user_guide/` in the docs, `README.md`, `AGENTS.md` and `CONTRIBUTING.md`; drop the dead `docs/_autosummary/` line from `.gitignore` |
+| arl-met | 23 flat pages | `installation`, `quickstart`, `getting-started` to `getting_started/`; `user-guides` (becomes `guides/index`) and the nine task pages (`downloading`, `mirroring`, `converting`, `cataloging`, `cropping`, `concatenating`, `writing`, `checking`, `sampling`) and `vertical` to `guides/`; `to-a-hysplit-run` to `tutorials/`; `reference`, `api`, `format` and `hysplit` to `reference/`; `contributing` and `development` to `development/`. `api.rst`'s `:toctree: _autosummary` becomes `api`, with `.gitignore`, the `justfile` and `AGENTS.md` |
+| lair | `install`, `quickstart`, `data`, `api` at the top and `examples/` | `install` to `getting_started/installation`, `quickstart` to `getting_started/`, `examples/` (each page a worked example) to `tutorials/`, `api` and `data` to `reference/`; the `api` move is the `_autosummary` change above |
+| slv | `installation`, `quickstart`, `api`, `contributing` at the top and `guides/` | `installation` and `quickstart` to `getting_started/`, `api` to `reference/`, `contributing` to `development/`; the `_autosummary` change above |
+
 ## What you get
 
 | Area | Tooling |
