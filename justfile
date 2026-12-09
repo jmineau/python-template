@@ -273,7 +273,7 @@ test:
         grep -q '^### Added' <<<"$notes"
         grep -qF -- '- Read the new format (io)' <<<"$notes"
         grep -qF -- '- **Breaking:** Drop the old reader' <<<"$notes"
-        if grep -q 'a commit after the release' <<<"$notes"; then echo "The changelog draft lists a chore commit." >&2; exit 1; fi
+        if grep -qi 'a commit after the release' <<<"$notes"; then echo "The changelog draft lists a chore commit." >&2; exit 1; fi
         echo "::endgroup::"
 
         echo "::group::minimum dependencies optional=$opt"
