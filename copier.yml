@@ -39,34 +39,35 @@ _message_after_copy: |
 full_name:
   type: str
   help: Your full name
-  default: James Mineau
   # pyproject.toml, .zenodo.json, CITATION.cff and docs/conf.py put the answer in quotes as it is.
   validator: >-
-    {% if '"' in full_name or '\\' in full_name %}No " or \ (it goes into quoted strings){% endif %}
+    {% if not full_name.strip() %}Required{% elif '"' in full_name or '\\' in full_name %}No " or \ (it goes into quoted strings){% endif %}
 
 email:
   type: str
   help: Your email address
-  default: jameskmineau@gmail.com
+  validator: >-
+    {% if not email.strip() %}Required{% endif %}
 
 github_username:
   type: str
   help: GitHub user or organization that will own the repository
-  default: jmineau
+  validator: >-
+    {% if not github_username.strip() %}Required{% endif %}
 
 orcid:
   type: str
   help: ORCID iD (0000-0000-0000-0000), or leave blank
-  default: "0000-0002-2289-2252"
+  default: ""
   validator: >-
     {% if orcid and not (orcid | regex_search('^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$')) %}
-    An ORCID iD looks like 0000-0002-2289-2252
+    An ORCID iD looks like 0000-0002-1825-0097
     {% endif %}
 
 affiliation:
   type: str
   help: Affiliation for CITATION.cff and Zenodo, or leave blank
-  default: University of Utah
+  default: ""
   validator: >-
     {% if '"' in affiliation or '\\' in affiliation %}No " or \ (it goes into quoted strings){% endif %}
 
