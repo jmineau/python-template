@@ -41,6 +41,7 @@ Changelog = "https://github.com/{{ github_username }}/{{ repository_name }}/blob
 dev = [
     "docstr-coverage>=2.3",
     "git-cliff>=2.10",  # `just changelog`
+    "griffe>=1.5",  # `just release` lists the API changes since the last tag
 {%- if import_contracts %}
     "import-linter>=2.0",  # `just imports`
 {%- endif %}

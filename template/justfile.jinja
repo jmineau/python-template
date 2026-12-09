@@ -96,7 +96,7 @@ next-version:
     last="$(git tag --list "v$ym.*" | sed -n "s/^v$ym\.\([0-9][0-9]*\)$/\1/p" | sort -n | tail -n 1)"
     echo "$ym.$(( ${last:-0} + 1 ))"
 
-{% endif %}# Tag and push release VERSION (e.g. `just release {% if versioning == 'calver' %}$(just next-version){% else %}0.2.0{% endif %}`); CI publishes it
+{% endif %}# Print the public API changes since the last tag, then tag and push release VERSION (e.g. `just release {% if versioning == 'calver' %}$(just next-version){% else %}0.2.0{% endif %}`); CI publishes it
 release version:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -128,6 +128,12 @@ release version:
     if old and new <= max(old):
         sys.exit(f"{new} is not newer than the latest release, v{max(old)}.")
     PY
+    # The public API against the last release, for whoever writes the release notes; the release goes on.
+    last="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+    if test -n "$last"; then
+        echo "Public API changes since $last:"
+        uv run --no-sync griffe check {{ package_name }} --search src --against "$last" || echo "(griffe lists breaking changes above, or could not run; the release goes on.)"
+    fi
     git tag --annotate "v$v" --message "{{ project_name }} $v"
     git push origin "v$v"
     echo "Pushed v$v; the Publish workflow builds and releases it."

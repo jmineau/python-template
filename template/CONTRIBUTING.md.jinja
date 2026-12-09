@@ -72,8 +72,10 @@ that version wherever the steps below say `X.Y.Z`.
    start a new empty `## [Unreleased]` above it. Commit (`chore(release): X.Y.Z`)
    and push to `main`.
 2. Run `just release X.Y.Z`. It checks that the tree is clean, that `main` is in
-   sync with GitHub, {% if versioning == 'calver' %}that the version is the one `just next-version` prints, {% endif %}and that the version is newer than every existing tag, then
-   pushes the tag `vX.Y.Z`.
+   sync with GitHub, {% if versioning == 'calver' %}that the version is the one `just next-version` prints, {% endif %}and that the version is newer than every existing tag, prints the public API
+   changes since the last tag ([griffe](https://mkdocstrings.github.io/griffe/), which
+   does not stop the release; to read it while writing the changelog, run
+   `uv run griffe check {{ package_name }} --search src --against vLAST`), then pushes the tag `vX.Y.Z`.
 3. The Publish workflow builds the tag{% if publish_to_pypi %}, uploads it to PyPI{% endif %} and creates a GitHub
    Release from the CHANGELOG section. Zenodo archives the release and mints a
    DOI. The Documentation workflow publishes the docs as `X.Y.Z/` (and, for a
