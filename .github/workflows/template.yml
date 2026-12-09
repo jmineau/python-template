@@ -30,7 +30,7 @@ jobs:
         run: |
           echo "version=$(sed -nE '/^uv_version:/,/default:/ s/^ *default: "(.*)"/\1/p' copier.yml)" >> "$GITHUB_OUTPUT"
 
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: ${{ steps.uv.outputs.version }}
 
