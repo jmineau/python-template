@@ -210,7 +210,8 @@ where = ["src"]
 fallback_version = "0.0.0"  # no git metadata at all (e.g. a bare source copy)
 
 [tool.uv]
-required-version = ">={{ uv_version.rsplit('.', 1)[0] }}"
+# A fixed minimum, not uv_version: the Bump pins workflow moves only the uv CI installs.
+required-version = ">=0.12"
 # Rebuild the editable install when pyproject.toml or the git state changes, so
 # `__version__` follows new commits and tags. This replaces uv's default keys, so
 # add { file = "setup.py" } (and any C sources) if the project has them.

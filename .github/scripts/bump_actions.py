@@ -1,9 +1,10 @@
-"""Move the action pins in template/.github/workflows/*.jinja to each action's newest release.
+"""Move the action pins in template/.github/workflows/*.jinja, and uv_version in copier.yml, to the newest releases.
 
 Dependabot skips `.jinja` files, so this does what it does for the packages' own
 workflows: `owner/repo@v7` and `owner/repo@v10.2.0` keep their precision, and
 `owner/repo@<sha> # v7.0.1` gets the new commit and the new version comment. A
-release younger than a week is skipped, as Dependabot's cooldown did. Needs
+release younger than a week is skipped, as Dependabot's cooldown did. uv_version
+(the uv every project's CI installs) follows the same rule. Needs
 the `gh` CLI, signed in. Edits the files in place and prints each change.
 """
 
@@ -56,3 +57,12 @@ for path in sorted(root.glob("*.jinja")):
     new = PIN.sub(bump, text)
     if new != text:
         path.write_text(new)
+
+copier = root.parents[2] / "copier.yml"
+text = copier.read_text()
+UV_VERSION = re.compile(r'(uv_version:\n  type: str\n  default: ")([\d.]+)"')
+current = UV_VERSION.search(text).group(2)
+latest = gh("repos/astral-sh/uv/releases?per_page=30", NEWEST_ELIGIBLE)
+if latest and version(latest) > version(current):
+    print(f"astral-sh/uv: {current} -> {latest}")
+    copier.write_text(UV_VERSION.sub(rf'\g<1>{latest}"', text))

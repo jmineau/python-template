@@ -2,17 +2,18 @@ name: Bump pins
 
 # Once a month, move the pins the template ships to their newest releases and
 # open one pull request when something changed: the actions in
-# template/.github/workflows/*.jinja (.github/scripts/bump_actions.py; Dependabot
-# does not read .jinja files) and the hook revs in template/.pre-commit-config.yaml
-# (`pre-commit autoupdate`). The packages get them from `copier update`; they
-# have no Dependabot entries for actions or hooks.
+# template/.github/workflows/*.jinja and uv_version in copier.yml
+# (.github/scripts/bump_actions.py; Dependabot does not read .jinja files) and the
+# hook revs in template/.pre-commit-config.yaml (`pre-commit autoupdate`). The
+# packages get them from `copier update`; they have no Dependabot entries for
+# actions or hooks.
 #
 # Needs Settings > Actions > General > Workflow permissions > "Allow GitHub
 # Actions to create and approve pull requests". A pull request opened with the
 # workflow's own token does not start the Template workflow, so this one starts
 # it on the branch (workflow_dispatch is the one event the token may trigger).
-# The repository's own workflows under .github/workflows are not bumped here:
-# the token may not push changes to them.
+# The repository's own workflows under .github/workflows are not bumped here (the
+# token may not push changes to them): Dependabot does, see .github/dependabot.yml.
 on:
   schedule:
     - cron: "0 6 1 * *"  # 06:00 UTC on the 1st of each month
@@ -53,7 +54,7 @@ jobs:
             exit 0
           fi
           {
-            echo "Monthly bump of the pins the template ships: actions (releases older than a week) and pre-commit hooks."
+            echo "Monthly bump of the pins the template ships: actions and uv (releases older than a week) and pre-commit hooks."
             echo
             echo '```'
             grep -E -- '->' "$RUNNER_TEMP/bumps.txt" | sort -u
@@ -63,7 +64,7 @@ jobs:
             echo "Merge it when it passes."
           } > "$RUNNER_TEMP/body.md"
           git checkout --quiet -b "$BRANCH"
-          git add template
+          git add template copier.yml
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit --quiet -m "chore(deps): bump action and hook pins"
           gh auth setup-git

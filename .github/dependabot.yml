@@ -1,0 +1,11 @@
+# Only this repository's own workflows (.github/workflows). The pins the template
+# ships are in .jinja files, which Dependabot does not read: the Bump pins workflow
+# moves those.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7  # as the Bump pins workflow, which skips a release younger than a week
