@@ -92,6 +92,13 @@ test:
         uv run pytest --collect-only -q -m slow | grep -qF 'tests/test_marks.py::test_is_slow'
         # The test job's steps run in bash on every system, Windows included.
         grep -q 'shell: bash' .github/workflows/tests.yml
+        # A push to main never cancels another push's run: only a pull request's run is cancelled.
+        for w in tests quality docs; do
+            grep -q "cancel-in-progress: .*github.event_name == 'pull_request'" ".github/workflows/$w.yml"
+        done
+        for w in tests quality; do
+            grep -qF "&& github.ref || github.sha" ".github/workflows/$w.yml"
+        done
         uv run just build-docs
         # The examples ran: each page's output and figures are in its HTML.
         sed 's/<[^>]*>//g' docs/_build/html/session.html | grep -qF 'square(5) = 25'

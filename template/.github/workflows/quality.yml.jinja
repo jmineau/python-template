@@ -12,8 +12,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: {% raw %}${{ github.workflow }}-${{ github.ref }}{% endraw %}
-  cancel-in-progress: true
+  group: {% raw %}${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}{% endraw %}
+  # A pull request's superseded run is cancelled. Every other run has its own group:
+  # a group keeps one pending run, so a shared one would drop a merge's run before it starts.
+  cancel-in-progress: {% raw %}${{ github.event_name == 'pull_request' }}{% endraw %}
 
 jobs:
   quality:
