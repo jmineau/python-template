@@ -14,6 +14,15 @@ def test_a_missing_module_names_the_extra():
         import_optional("not_a_real_package_xyz", "extra")
 
 
+def test_the_message_gives_the_install_command():
+    with pytest.raises(ImportError) as error:
+        import_optional("not_a_real_package_xyz", "extra")
+    assert (
+        'pip install "{{ distribution_name }}[extra]{% if not publish_to_pypi %} @ git+https://github.com/{{ github_username }}/{{ repository_name }}{% endif %}"'
+        in str(error.value)
+    )
+
+
 def test_a_missing_package_the_module_needs_is_raised_unchanged(tmp_path, monkeypatch):
     # An installed module whose own import fails is a broken install, not a missing extra.
     (tmp_path / "half_installed.py").write_text("import not_a_real_package_xyz\n")
