@@ -197,5 +197,5 @@ python_max_minor:
 
 uv_version:
   type: str
-  default: "0.12.23"
+  default: "0.14.0"
   when: false
